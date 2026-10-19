@@ -1,0 +1,57 @@
+@startuml
+' Source snapshot: Axe-On-You/Information-Systems @ 74ea4e5419385fdc6249b3274acea6c3fe4301eb
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam defaultFontName DejaVu Sans
+skinparam linetype polyline
+title Диаграмма пакетов backend
+package "com.lab.config" as n0 {
+  class "AppInitializer"
+  class "JpaConfig"
+  class "WebConfig"
+}
+package "com.lab.controller" as n1 {
+  class "StudyGroupController"
+  class "PersonController"
+  class "SseController"
+  class "GlobalExceptionHandler"
+}
+package "com.lab.service" as n2 {
+  interface "StudyGroupService"
+  class "StudyGroupServiceImpl"
+  interface "PersonService"
+  class "PersonServiceImpl"
+  class "SseService"
+}
+package "com.lab.repository" as n3 {
+  interface "StudyGroupDao"
+  class "StudyGroupDaoImpl"
+  interface "PersonDao"
+  class "PersonDaoImpl"
+}
+package "com.lab.model" as n4 {
+  class "StudyGroup"
+  class "Coordinates"
+  class "Person"
+  class "Location"
+  enum "FormOfEducation"
+  enum "Semester"
+  enum "Color"
+  enum "Country"
+}
+n1 ..> n2
+n1 ..> n4
+n2 ..> n3
+n2 ..> n4
+n3 ..> n4
+n0 ..> n1 : «scan»
+n0 ..> n2 : «scan»
+n0 ..> n3 : «scan»
+n0 ..> n4 : «scan» / «entity scan»
+legend bottom
+Стрелка идёт от зависимого пакета к используемому. Без подписи — зависимости по импортам.
+«scan» — @ComponentScan("com.lab"); «entity scan» — setPackagesToScan("com.lab.model").
+Сам пакет config также попадает в component scan; петля к себе опущена.
+endlegend
+@enduml

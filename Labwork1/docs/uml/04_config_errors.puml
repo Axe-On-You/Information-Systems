@@ -1,0 +1,51 @@
+@startuml
+' Source snapshot: Axe-On-You/Information-Systems @ 74ea4e5419385fdc6249b3274acea6c3fe4301eb
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam defaultFontName DejaVu Sans
+skinparam linetype polyline
+title Конфигурация и обработка ошибок
+class "AppInitializer" as n0 {
+  # getRootConfigClasses(): Class<?>[]
+  # getServletConfigClasses(): Class<?>[]
+  # getServletMappings(): String[]
+  # getServletFilters(): Filter[]
+}
+class "JpaConfig" as n1 {
+  + dataSource(): DataSource
+  - requiredEnvironmentVariable(name: String): String
+  + entityManagerFactory(): LocalContainerEntityManagerFactoryBean
+  + transactionManager(): PlatformTransactionManager
+}
+class "WebConfig" as n2 {
+  + jsonMapper(): JsonMapper
+}
+class "GlobalExceptionHandler" as n3 <<ControllerAdvice>> {
+  + handleNotFound(ex: EntityNotFoundException): ResponseEntity<Map<String, String>>
+  + handleValidationExceptions(ex: MethodArgumentNotValidException): ResponseEntity<Map<String, String>>
+  + handleUnreadableMessage(ex: HttpMessageNotReadableException): ResponseEntity<Map<String, String>>
+  + handleMissingParameter(ex: MissingServletRequestParameterException): ResponseEntity<Map<String, String>>
+  + handleTypeMismatch(ex: MethodArgumentTypeMismatchException): ResponseEntity<Map<String, String>>
+  + handleBadRequest(ex: IllegalArgumentException): ResponseEntity<Map<String, String>>
+  + handleConflict(ex: IllegalStateException): ResponseEntity<Map<String, String>>
+  + handleDataIntegrityViolation(ex: DataIntegrityViolationException): ResponseEntity<Map<String, String>>
+  + handleAllExceptions(ex: Exception): ResponseEntity<Map<String, String>>
+  - errorResponse(status: HttpStatus, message: String): ResponseEntity<Map<String, String>>
+}
+abstract class "AbstractAnnotationConfigDispatcherServletInitializer" as n4 <<abstract / Spring MVC>> {
+}
+interface "WebMvcConfigurer" as n5 {
+}
+n4 -[hidden]down-> n0
+n0 --|> n4
+n5 -[hidden]down-> n2
+n2 ..|> n5
+n0 ..> n1 : root context
+n0 ..> n2 : servlet context
+n1 -[hidden]down-> n3
+legend bottom
+Внешние типы Spring показаны серым. GlobalExceptionHandler вызывается механизмом Spring MVC.
+Результаты bean-методов JpaConfig — инфраструктурные объекты, а не дополнительные классы приложения.
+endlegend
+@enduml

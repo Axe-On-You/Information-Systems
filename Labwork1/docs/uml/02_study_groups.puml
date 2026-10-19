@@ -1,0 +1,59 @@
+@startuml
+' Source snapshot: Axe-On-You/Information-Systems @ 74ea4e5419385fdc6249b3274acea6c3fe4301eb
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam defaultFontName DejaVu Sans
+skinparam linetype polyline
+title Классы управления учебными группами
+class "StudyGroupController" as n0 <<RestController>> {
+  - studyGroupService: StudyGroupService
+}
+interface "StudyGroupService" as n1 {
+  + save(studyGroup: StudyGroup): StudyGroup
+  + findById(id: Long): StudyGroup
+  + update(studyGroup: StudyGroup): StudyGroup
+  + delete(id: Long): void
+  + findAll(filters: Map<String, Object>, page: int, size: int, sortBy: String, asc: boolean): List<StudyGroup>
+  + count(filters: Map<String, Object>): long
+  + countByGroupAdmin(personId: Long): long
+  + countByShouldBeExpelledGreaterThan(value: int): long
+  + findByGroupAdminLessThan(personId: Long): List<StudyGroup>
+  + expelAllStudents(groupId: Long): void
+  + transferStudents(sourceGroupId: Long, targetGroupId: Long): void
+}
+class "StudyGroupServiceImpl" as n2 <<Service / Transactional>> {
+  - studyGroupDao: StudyGroupDao
+  - personDao: PersonDao
+  - sseService: SseService
+}
+interface "StudyGroupDao" as n3 {
+  + save(studyGroup: StudyGroup): StudyGroup
+  + findById(id: Long): Optional<StudyGroup>
+  + update(studyGroup: StudyGroup): StudyGroup
+  + delete(id: Long): void
+  + findAll(filters: Map<String, Object>, page: int, size: int, sortBy: String, asc: boolean): List<StudyGroup>
+  + findAll(): List<StudyGroup>
+  + count(filters: Map<String, Object>): long
+}
+class "StudyGroupDaoImpl" as n4 <<Repository>> {
+  - em: EntityManager
+}
+interface "PersonDao" as n5 {
+}
+class "SseService" as n6 <<см. диаграмму 3>> {
+  + notifyAfterCommit(): void
+}
+n0 --> n1 : studyGroupService
+n1 -[hidden]right-> n2
+n2 ..|> n1
+n2 --> n3 : studyGroupDao
+n2 --> n5 : personDao
+n2 --> n6 : sseService
+n3 -[hidden]right-> n4
+n4 ..|> n3
+legend bottom
+Публичные операции интерфейсов показаны полностью; операции контроллера и повтор в реализациях опущены.
+Сущности показаны на диаграмме 1; зависимости от типов параметров и результатов здесь опущены.
+endlegend
+@enduml

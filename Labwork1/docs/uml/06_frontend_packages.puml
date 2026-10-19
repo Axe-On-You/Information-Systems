@@ -1,0 +1,39 @@
+@startuml
+' Source snapshot: Axe-On-You/Information-Systems @ 74ea4e5419385fdc6249b3274acea6c3fe4301eb
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam defaultFontName DejaVu Sans
+skinparam linetype polyline
+title Пакеты модулей frontend
+package "frontend/src" as n0 {
+  artifact "main.jsx"
+  artifact "App.jsx"
+}
+package "frontend/src/components" as n1 {
+  artifact "Header"
+  artifact "GroupTable"
+  artifact "GroupModal"
+  artifact "GroupViewModal"
+  artifact "PersonModal"
+  artifact "PersonListModal"
+  artifact "SpecialOpsPanel"
+}
+package "frontend/src/store" as n2 {
+  artifact "index.js"
+  artifact "groupSlice.js"
+}
+package "frontend/src/api" as n3 {
+  artifact "axios.js"
+}
+n0 ..> n1
+n0 ..> n2
+n0 ..> n3
+n1 ..> n2
+n1 ..> n3
+n2 ..> n3
+legend bottom
+Пакеты здесь обозначают каталоги ES-модулей. React-компоненты — функции, они не показаны как Java-классы.
+Внешние библиотеки опущены. HTTP выполняется через api/axios.js; SSE-подписка создаётся в App.jsx.
+endlegend
+@enduml

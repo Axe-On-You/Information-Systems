@@ -13,8 +13,7 @@ interface "StudyGroupService" as n1 {
   + findById(id: Long): StudyGroup
   + update(studyGroup: StudyGroup): StudyGroup
   + delete(id: Long): void
-  + findAll(filters: Map<String, Object>, page: int, size: int, sortBy: String, asc: boolean): List<StudyGroup>
-  + count(filters: Map<String, Object>): long
+  + findAll(filters: Map<String, Object>, page: int, size: int, sortBy: String, asc: boolean): Page<StudyGroup>
   + countByGroupAdmin(personId: Long): long
   + countByShouldBeExpelledGreaterThan(value: int): long
   + findByGroupAdminLessThan(personId: Long): List<StudyGroup>
@@ -26,17 +25,19 @@ class "StudyGroupServiceImpl" as n2 <<Service / Transactional>> {
   - personDao: PersonDao
   - sseService: SseService
 }
-interface "StudyGroupDao" as n3 {
-  + save(studyGroup: StudyGroup): StudyGroup
-  + findById(id: Long): Optional<StudyGroup>
-  + update(studyGroup: StudyGroup): StudyGroup
-  + delete(id: Long): void
-  + findAll(filters: Map<String, Object>, page: int, size: int, sortBy: String, asc: boolean): List<StudyGroup>
-  + findAll(): List<StudyGroup>
-  + count(filters: Map<String, Object>): long
+interface "StudyGroupDao" as n3 <<Spring Data repository>> {
 }
-class "StudyGroupDaoImpl" as n4 <<Repository>> {
-  - em: EntityManager
+interface "JpaRepository<StudyGroup, Long>" as n4 <<Spring Data JPA>> {
+  + save(group: StudyGroup): StudyGroup
+  + findById(id: Long): Optional<StudyGroup>
+  + deleteById(id: Long): void
+  + findAll(sort: Sort): List<StudyGroup>
+}
+interface "JpaSpecificationExecutor<StudyGroup>" as n7 <<Spring Data JPA>> {
+  + findAll(spec: Specification, pageable: Pageable): Page<StudyGroup>
+}
+class "StudyGroupSpecifications" as n8 <<utility>> {
+  + {static} fromFilters(filters: Map<String, Object>): Specification<StudyGroup>
 }
 interface "PersonDao" as n5 {
 }
@@ -49,10 +50,12 @@ n2 ..|> n1
 n2 --> n3 : studyGroupDao
 n2 --> n5 : personDao
 n2 --> n6 : sseService
-n3 -[hidden]right-> n4
-n4 ..|> n3
+n3 --|> n4
+n3 --|> n7
+n2 ..> n8 : условия фильтрации
 legend bottom
-Публичные операции интерфейсов показаны полностью; операции контроллера и повтор в реализациях опущены.
+Операции сервиса показаны полностью; у внешних интерфейсов — только используемые методы.
+Page содержит строки страницы и общее количество; Specifications задаёт условия Criteria API.
 Сущности показаны на диаграмме 1; зависимости от типов параметров и результатов здесь опущены.
 endlegend
 @enduml

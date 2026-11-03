@@ -1,6 +1,7 @@
 package com.lab.service;
 
 import com.lab.model.StudyGroup;
+import org.springframework.data.domain.Page;
 
 import java.util.List;
 import java.util.Map;
@@ -11,8 +12,7 @@ public interface StudyGroupService {
     StudyGroup update(StudyGroup studyGroup);
     void delete(Long id);
 
-    List<StudyGroup> findAll(Map<String, Object> filters, int page, int size, String sortBy, boolean asc);
-    long count(Map<String, Object> filters);
+    Page<StudyGroup> findAll(Map<String, Object> filters, int page, int size, String sortBy, boolean asc);
 
     long countByGroupAdmin(Long personId);
     long countByShouldBeExpelledGreaterThan(int value);

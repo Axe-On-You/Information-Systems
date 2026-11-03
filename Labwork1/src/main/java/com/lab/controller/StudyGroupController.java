@@ -2,6 +2,7 @@ package com.lab.controller;
 
 import com.lab.model.StudyGroup;
 import com.lab.service.StudyGroupService;
+import org.springframework.data.domain.Page;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
@@ -96,12 +97,11 @@ public class StudyGroupController {
             }
         }
 
-        List<StudyGroup> data = studyGroupService.findAll(filters, page, size, sortBy, asc);
-        long total = studyGroupService.count(filters);
+        Page<StudyGroup> result = studyGroupService.findAll(filters, page, size, sortBy, asc);
 
         Map<String, Object> response = new HashMap<>();
-        response.put("data", data);
-        response.put("total", total);
+        response.put("data", result.getContent());
+        response.put("total", result.getTotalElements());
         return response;
     }
 

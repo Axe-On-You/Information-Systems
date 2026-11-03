@@ -25,7 +25,7 @@ package "com.lab.service" as n2 {
 }
 package "com.lab.repository" as n3 {
   interface "StudyGroupDao"
-  class "StudyGroupDaoImpl"
+  class "StudyGroupSpecifications"
   interface "PersonDao"
 }
 package "com.lab.model" as n4 {
@@ -49,7 +49,7 @@ n0 ..> n3 : «scan»
 n0 ..> n4 : «scan» / «entity scan»
 legend bottom
 Стрелка идёт от зависимого пакета к используемому. Без подписи — зависимости по импортам.
-PersonDao наследует JpaRepository; @EnableJpaRepositories включает создание репозиториев.
+Оба DAO наследуют JpaRepository; StudyGroupDao также наследует JpaSpecificationExecutor; @EnableJpaRepositories включает создание репозиториев.
 «scan» — @ComponentScan("com.lab"); «entity scan» — setPackagesToScan("com.lab.model").
 Сам пакет config также попадает в component scan; петля к себе опущена.
 endlegend

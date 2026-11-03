@@ -4,6 +4,10 @@ import com.lab.model.Person;
 import com.lab.model.StudyGroup;
 import com.lab.repository.PersonDao;
 import com.lab.repository.StudyGroupDao;
+import com.lab.repository.StudyGroupSpecifications;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import jakarta.persistence.EntityNotFoundException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -70,7 +74,7 @@ public class StudyGroupServiceImpl implements StudyGroupService {
             existing.setGroupAdmin(null);
         }
 
-        StudyGroup saved = studyGroupDao.update(existing);
+        StudyGroup saved = studyGroupDao.save(existing);
         sseService.notifyAfterCommit();
         return saved;
     }
@@ -86,32 +90,30 @@ public class StudyGroupServiceImpl implements StudyGroupService {
     @Transactional
     public void delete(Long id) {
         findById(id);
-        studyGroupDao.delete(id);
+        studyGroupDao.deleteById(id);
         sseService.notifyAfterCommit();
     }
 
     @Override
     @Transactional(readOnly = true)
-    public List<StudyGroup> findAll(
+    public Page<StudyGroup> findAll(
             Map<String, Object> filters,
             int page,
             int size,
             String sortBy,
             boolean asc
     ) {
-        return studyGroupDao.findAll(filters, page, size, sortBy, asc);
-    }
-
-    @Override
-    @Transactional(readOnly = true)
-    public long count(Map<String, Object> filters) {
-        return studyGroupDao.count(filters);
+        String sortField = sortBy == null || sortBy.isBlank() ? "id" : sortBy;
+        Sort sort = Sort.by(asc ? Sort.Direction.ASC : Sort.Direction.DESC, sortField);
+        return studyGroupDao.findAll(
+                StudyGroupSpecifications.fromFilters(filters),
+                PageRequest.of(page - 1, size, sort));
     }
 
     @Override
     @Transactional(readOnly = true)
     public long countByGroupAdmin(Long personId) {
-        return studyGroupDao.findAll().stream()
+        return studyGroupDao.findAll(Sort.by("id")).stream()
                 .filter(group ->
                         group.getGroupAdmin() != null
                                 && personId.equals(group.getGroupAdmin().getId())
@@ -122,7 +124,7 @@ public class StudyGroupServiceImpl implements StudyGroupService {
     @Override
     @Transactional(readOnly = true)
     public long countByShouldBeExpelledGreaterThan(int value) {
-        return studyGroupDao.findAll().stream()
+        return studyGroupDao.findAll(Sort.by("id")).stream()
                 .filter(group -> group.getShouldBeExpelled() != null
                         && group.getShouldBeExpelled() > value)
                 .count();
@@ -134,7 +136,7 @@ public class StudyGroupServiceImpl implements StudyGroupService {
         Person admin = personDao.findById(personId)
                 .orElseThrow(() -> new EntityNotFoundException("Администратор не найден"));
 
-        List<StudyGroup> groups = studyGroupDao.findAll();
+        List<StudyGroup> groups = studyGroupDao.findAll(Sort.by("id"));
         List<StudyGroup> result = new ArrayList<>();
 
         for (StudyGroup group : groups) {
@@ -156,7 +158,7 @@ public class StudyGroupServiceImpl implements StudyGroupService {
         if (currentStudents != null) {
             group.setExpelledStudents(group.getExpelledStudents() + currentStudents);
             group.setStudentsCount(null);
-            studyGroupDao.update(group);
+            studyGroupDao.save(group);
             sseService.notifyAfterCommit();
         }
     }
@@ -183,8 +185,8 @@ public class StudyGroupServiceImpl implements StudyGroupService {
             );
             sourceGroup.setStudentsCount(null);
 
-            studyGroupDao.update(sourceGroup);
-            studyGroupDao.update(targetGroup);
+            studyGroupDao.save(sourceGroup);
+            studyGroupDao.save(targetGroup);
             sseService.notifyAfterCommit();
         }
     }

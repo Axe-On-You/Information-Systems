@@ -31,7 +31,7 @@ class PersistenceIntegrationTest {
 
     @Configuration
     @Import(JpaConfig.class)
-    @ComponentScan(basePackageClasses = {StudyGroupDaoImpl.class, StudyGroupServiceImpl.class})
+    @ComponentScan(basePackageClasses = StudyGroupServiceImpl.class)
     static class TestConfig {}
 
     @BeforeAll static void start() {
@@ -95,16 +95,22 @@ class PersistenceIntegrationTest {
         assertEquals(0L, tx.execute(s -> em().createQuery("select count(c) from Coordinates c where c.id=:id", Long.class).setParameter("id", coordinateId).getSingleResult()).longValue());
     }
 
-    @Test void criteriaFiltersCountPagingAndNullableAdminSortingAgree() {
+    @Test void specificationFiltersCountPagingAndNullableAdminSortingAgree() {
         Person admin = personService.save(person("Admin"));
         groupService.save(group("Alpha", 10L, admin)); groupService.save(group("Alphabet", 20L, null));
         Map<String,Object> filter = Map.of("name", "Alpha");
-        assertEquals(1, groupService.findAll(filter, 1, 10, "id", true).size());
-        assertEquals(1, groupService.count(filter));
-        assertEquals(1, groupService.count(Map.of("groupAdmin.name", "Admin")));
-        assertEquals(2, groupService.findAll(Map.of(), 1, 10, "groupAdmin.name", true).size());
-        assertEquals("Alphabet", groupService.findAll(Map.of(), 2, 1, "id", true).get(0).getName());
-        assertEquals(2, groupService.count(Map.of("semesterEnum", "SECOND")));
+        assertEquals(1, groupService.findAll(filter, 1, 10, "id", true).getNumberOfElements());
+        assertEquals(1, groupService.findAll(filter, 1, 10, "id", true).getTotalElements());
+        assertEquals(1, groupService.findAll(Map.of("groupAdmin.name", "Admin"), 1, 10, "id", true).getTotalElements());
+        assertEquals(2, groupService.findAll(Map.of(), 1, 10, "groupAdmin.name", true).getNumberOfElements());
+        assertEquals("Alphabet", groupService.findAll(Map.of(), 2, 1, "id", true).getContent().get(0).getName());
+        assertEquals(2, groupService.findAll(Map.of("semesterEnum", "SECOND"), 1, 1, "id", true).getTotalElements());
+        assertEquals(0, groupService.findAll(Map.of("name", "Al"), 1, 10, "id", true).getTotalElements());
+        assertEquals(2, groupService.findAll(Map.of("formOfEducation", "FULL_TIME_EDUCATION"), 1, 10, "id", true).getTotalElements());
+        var beyondLast = groupService.findAll(Map.of(), 3, 1, "id", true);
+        assertTrue(beyondLast.isEmpty());
+        assertEquals(2, beyondLast.getTotalElements());
+        assertThrows(IllegalArgumentException.class, () -> groupService.findAll(Map.of("semesterEnum", "BAD"), 1, 10, "id", true));
     }
 
     @Test void serviceOperationsAndLinkedPersonDeletionRespectRules() {

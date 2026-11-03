@@ -3,6 +3,7 @@ package com.lab.service;
 import com.lab.model.Person;
 import com.lab.repository.PersonDao;
 import com.lab.repository.StudyGroupDao;
+import org.springframework.data.domain.Sort;
 import jakarta.persistence.EntityNotFoundException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -63,7 +64,7 @@ public class PersonServiceImpl implements PersonService {
         personDao.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Администратор не найден"));
 
-        boolean linkedToGroup = studyGroupDao.findAll().stream()
+        boolean linkedToGroup = studyGroupDao.findAll(Sort.by("id")).stream()
                 .anyMatch(group ->
                         group.getGroupAdmin() != null
                                 && id.equals(group.getGroupAdmin().getId())

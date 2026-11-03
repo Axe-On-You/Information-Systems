@@ -63,17 +63,19 @@ function App() {
                 <SpecialOpsPanel />
             </Container>
 
-            <GroupModal
+            {groupModalOpen && <GroupModal
+                key={editingGroup?.id ?? 'create'}
                 open={groupModalOpen}
                 onClose={() => setGroupModalOpen(false)}
                 editData={editingGroup}
-            />
+            />}
 
-            <GroupViewModal
+            {viewGroupId !== null && <GroupViewModal
+                key={viewGroupId}
                 open={viewGroupId !== null}
                 groupId={viewGroupId}
                 onClose={() => setViewGroupId(null)}
-            />
+            />}
 
             <PersonModal
                 open={personModalOpen}

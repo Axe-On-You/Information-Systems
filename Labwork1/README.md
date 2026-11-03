@@ -3,6 +3,8 @@
 ## Вариант 33558
 
 **Студент:** Михайлов Петр Сергеевич  
+**Группа:** P3311
+
 **Преподаватель:** Тюрин Иван Николаевич
 
 ### Текст задания
@@ -164,3 +166,29 @@ SOUTH_KOREA;
 - В качестве основы для реализации ИС необходимо использовать `Spring MVC`.
 - Для создания уровня хранения необходимо использовать `EclipseLink`.
 - Разные уровни приложения должны быть отделены друг от друга, разные логические части ИС должны находиться в отдельных компонентах.
+
+## Устройство и запуск
+
+**Предмет:** Информационные системы. Backend: Java 17, Spring MVC, Spring Data JPA и EclipseLink; база данных: PostgreSQL. Клиентская часть: React, Redux Toolkit и Material UI. Maven собирает WAR для WildFly; SSE уведомляет интерфейсы об изменениях после фиксации транзакции.
+
+- `src/main/java/com/lab/` — контроллеры, сервисы, репозитории, сущности и конфигурация.
+- `src/test/java/` — интеграционные проверки на отдельной PostgreSQL.
+- `frontend/` — клиентское приложение.
+- `docs/uml/` и `docs/assets/` — UML-диаграммы и их экспорты.
+- `docs/main.tex`, `docs/assignment.tex` — исходники отчёта LaTeX.
+- [Отчёт PDF](docs/report.pdf).
+- [Запуск в Docker на Windows](docker_guide.md) и [развёртывание на Helios](helios_guide.md).
+- `db/` — SQL для обслуживания существующей схемы.
+
+Для локального запуска нужны Docker Desktop, JDK 17+, Maven 3.9 и Node.js 22.12+. Создайте `.env` на основе `.env.example`, задайте локальные реквизиты PostgreSQL, затем выполните из `Labwork1`:
+
+```powershell
+mvn clean package
+docker compose up -d
+Invoke-RestMethod 'http://localhost:8080/api/study-groups'
+Set-Location frontend
+npm.cmd ci
+npm.cmd run dev
+```
+
+Интерфейс доступен по адресу Vite, обычно `http://localhost:5173`; API — `http://localhost:8080/api`. Данные PostgreSQL сохраняются в именованном томе Compose. Полная последовательность, диагностика и команды запуска интеграционных тестов приведены в Docker-руководстве. Тесты включаются явно и требуют отдельную базу, поскольку очищают её таблицы.

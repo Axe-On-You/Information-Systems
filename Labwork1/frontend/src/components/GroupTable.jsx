@@ -87,7 +87,7 @@ const GroupTable = ({ onEdit, onView }) => {
 
     return (
         <Paper sx={{ width: '100%', mb: 2, overflow: 'hidden' }}>
-            <Box p={2} display="flex" justifyContent="flex-end" gap={2}>
+            <Box sx={{ p: 2, display: 'flex', justifyContent: 'flex-end', gap: 2 }}>
                 <Button variant="outlined" color="secondary" onClick={clearFilters}>
                     Очистить всё
                 </Button>

@@ -1,5 +1,4 @@
 @startuml
-' Source snapshot: Axe-On-You/Information-Systems @ 74ea4e5419385fdc6249b3274acea6c3fe4301eb
 skinparam backgroundColor white
 skinparam shadowing false
 skinparam classAttributeIconSize 0
@@ -21,15 +20,13 @@ class "PersonServiceImpl" as n2 <<Service / Transactional>> {
   - studyGroupDao: StudyGroupDao
   - sseService: SseService
 }
-interface "PersonDao" as n3 {
+interface "PersonDao" as n3 <<Spring Data repository>> {
+}
+interface "JpaRepository<Person, Long>" as n4 <<Spring Data JPA>> {
   + save(person: Person): Person
   + findById(id: Long): Optional<Person>
   + findAll(): List<Person>
-  + update(person: Person): Person
-  + delete(id: Long): void
-}
-class "PersonDaoImpl" as n4 <<Repository>> {
-  - em: EntityManager
+  + deleteById(id: Long): void
 }
 interface "StudyGroupDao" as n5 {
   + findAll(): List<StudyGroup>
@@ -52,11 +49,11 @@ n2 ..|> n1
 n2 --> n3 : personDao
 n2 --> n5 : studyGroupDao
 n2 --> n7 : sseService
-n3 -[hidden]right-> n4
-n4 ..|> n3
+n3 --|> n4
 n6 --> n7 : sseService
 n7 "1" --> "0..*" n8 : emitters
 legend bottom
+Spring Data предоставляет реализацию PersonDao поверх JPA и EclipseLink.
 PersonServiceImpl обращается к StudyGroupDao, чтобы запретить удаление связанного администратора.
 SseService хранит подписчиков и уведомляет их после commit транзакции; повтор операций реализаций опущен.
 endlegend

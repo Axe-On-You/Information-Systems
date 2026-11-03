@@ -1,5 +1,4 @@
 @startuml
-' Source snapshot: Axe-On-You/Information-Systems @ 74ea4e5419385fdc6249b3274acea6c3fe4301eb
 skinparam backgroundColor white
 skinparam shadowing false
 skinparam classAttributeIconSize 0

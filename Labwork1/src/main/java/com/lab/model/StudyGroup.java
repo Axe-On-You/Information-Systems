@@ -1,6 +1,9 @@
 package com.lab.model;
 
 import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.Setter;
+import lombok.NoArgsConstructor;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -8,6 +11,9 @@ import jakarta.validation.constraints.Positive;
 
 import java.time.LocalDateTime;
 
+@Getter
+@Setter
+@NoArgsConstructor
 @Entity
 @Table(name = "study_group")
 public class StudyGroup {
@@ -19,7 +25,7 @@ public class StudyGroup {
             name = "id",
             nullable = false,
             unique = true,
-            columnDefinition = "BIGINT CHECK (id > 0)"
+            options = "CHECK (id > 0)"
     )
     private Long id;
 
@@ -27,7 +33,7 @@ public class StudyGroup {
     @Column(
             name = "name",
             nullable = false,
-            columnDefinition = "VARCHAR(255) CHECK (btrim(name) <> '')"
+            options = "CHECK (btrim(name) <> '')"
     )
     private String name;
 
@@ -40,15 +46,14 @@ public class StudyGroup {
     @Column(
             name = "creation_date",
             nullable = false,
-            updatable = false,
-            columnDefinition = "TIMESTAMP DEFAULT CURRENT_TIMESTAMP"
+            updatable = false
     )
     private LocalDateTime creationDate;
 
     @Positive(message = "Students count must be greater than 0")
     @Column(
             name = "students_count",
-            columnDefinition = "BIGINT CHECK (students_count > 0)"
+            options = "CHECK (students_count > 0)"
     )
     private Long studentsCount;
 
@@ -57,14 +62,14 @@ public class StudyGroup {
     @Column(
             name = "expelled_students",
             nullable = false,
-            columnDefinition = "BIGINT CHECK (expelled_students > 0)"
+            options = "CHECK (expelled_students > 0)"
     )
     private Long expelledStudents;
 
     @Positive(message = "Transferred students must be greater than 0")
     @Column(
             name = "transferred_students",
-            columnDefinition = "INTEGER CHECK (transferred_students > 0)"
+            options = "CHECK (transferred_students > 0)"
     )
     private Integer transferredStudents;
 
@@ -77,7 +82,7 @@ public class StudyGroup {
     @Column(
             name = "should_be_expelled",
             nullable = false,
-            columnDefinition = "INTEGER CHECK (should_be_expelled > 0)"
+            options = "CHECK (should_be_expelled > 0)"
     )
     private Integer shouldBeExpelled;
 
@@ -86,7 +91,7 @@ public class StudyGroup {
     @Column(
             name = "average_mark",
             nullable = false,
-            columnDefinition = "BIGINT CHECK (average_mark > 0)"
+            options = "CHECK (average_mark > 0)"
     )
     private Long averageMark;
 
@@ -98,8 +103,6 @@ public class StudyGroup {
     @JoinColumn(name = "group_admin_id")
     private Person groupAdmin;
 
-    public StudyGroup() {}
-
     @PrePersist
     protected void onCreate() {
         if (creationDate == null) {
@@ -107,39 +110,4 @@ public class StudyGroup {
         }
     }
 
-    public Long getId() { return id; }
-    public void setId(Long id) { this.id = id; }
-
-    public String getName() { return name; }
-    public void setName(String name) { this.name = name; }
-
-    public Coordinates getCoordinates() { return coordinates; }
-    public void setCoordinates(Coordinates coordinates) { this.coordinates = coordinates; }
-
-    public LocalDateTime getCreationDate() { return creationDate; }
-    public void setCreationDate(LocalDateTime creationDate) { this.creationDate = creationDate; }
-
-    public Long getStudentsCount() { return studentsCount; }
-    public void setStudentsCount(Long studentsCount) { this.studentsCount = studentsCount; }
-
-    public Long getExpelledStudents() { return expelledStudents; }
-    public void setExpelledStudents(Long expelledStudents) { this.expelledStudents = expelledStudents; }
-
-    public Integer getTransferredStudents() { return transferredStudents; }
-    public void setTransferredStudents(Integer transferredStudents) { this.transferredStudents = transferredStudents; }
-
-    public FormOfEducation getFormOfEducation() { return formOfEducation; }
-    public void setFormOfEducation(FormOfEducation formOfEducation) { this.formOfEducation = formOfEducation; }
-
-    public Integer getShouldBeExpelled() { return shouldBeExpelled; }
-    public void setShouldBeExpelled(Integer shouldBeExpelled) { this.shouldBeExpelled = shouldBeExpelled; }
-
-    public Long getAverageMark() { return averageMark; }
-    public void setAverageMark(Long averageMark) { this.averageMark = averageMark; }
-
-    public Semester getSemesterEnum() { return semesterEnum; }
-    public void setSemesterEnum(Semester semesterEnum) { this.semesterEnum = semesterEnum; }
-
-    public Person getGroupAdmin() { return groupAdmin; }
-    public void setGroupAdmin(Person groupAdmin) { this.groupAdmin = groupAdmin; }
 }

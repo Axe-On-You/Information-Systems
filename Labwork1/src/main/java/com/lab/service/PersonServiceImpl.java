@@ -52,7 +52,7 @@ public class PersonServiceImpl implements PersonService {
     @Override
     @Transactional
     public Person update(Person person) {
-        Person updated = personDao.update(person);
+        Person updated = personDao.save(person);
         sseService.notifyAfterCommit();
         return updated;
     }
@@ -75,7 +75,7 @@ public class PersonServiceImpl implements PersonService {
             );
         }
 
-        personDao.delete(id);
+        personDao.deleteById(id);
         sseService.notifyAfterCommit();
     }
 }

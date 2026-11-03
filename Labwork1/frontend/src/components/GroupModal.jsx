@@ -53,17 +53,8 @@ const isInteger = value => {
 const GroupModal = ({ open, onClose, editData }) => {
     const dispatch = useDispatch();
     const persons = useSelector(state => state.groups.persons);
-    const [formData, setFormData] = useState(emptyForm);
-
-    useEffect(() => {
-        if (!open) {
-            return;
-        }
-
-        dispatch(fetchPersons());
-
-        if (editData) {
-            setFormData({
+    const [formData, setFormData] = useState(() => editData
+        ? {
                 name: editData.name,
                 coordinates: {
                     x: editData.coordinates.x,
@@ -77,11 +68,14 @@ const GroupModal = ({ open, onClose, editData }) => {
                 averageMark: editData.averageMark,
                 semesterEnum: editData.semesterEnum || '',
                 adminId: editData.groupAdmin ? editData.groupAdmin.id : ''
-            });
-        } else {
-            setFormData(emptyForm);
         }
-    }, [open, editData, dispatch]);
+        : emptyForm);
+
+    useEffect(() => {
+        if (open) {
+            dispatch(fetchPersons());
+        }
+    }, [open, dispatch]);
 
     const handleSubmit = async event => {
         event.preventDefault();
@@ -215,7 +209,7 @@ const GroupModal = ({ open, onClose, editData }) => {
                         label="Координата X"
                         type="number"
                         required
-                        inputProps={{ step: 1 }}
+                        slotProps={{ htmlInput: { step: 1 } }}
                         value={formData.coordinates.x}
                         onChange={e =>
                             setFormData({
@@ -232,7 +226,7 @@ const GroupModal = ({ open, onClose, editData }) => {
                         label="Координата Y"
                         type="number"
                         required
-                        inputProps={{ step: 1 }}
+                        slotProps={{ htmlInput: { step: 1 } }}
                         value={formData.coordinates.y}
                         onChange={e =>
                             setFormData({
@@ -248,7 +242,7 @@ const GroupModal = ({ open, onClose, editData }) => {
                     <TextField
                         label="Количество студентов"
                         type="number"
-                        inputProps={{ min: 1, step: 1 }}
+                        slotProps={{ htmlInput: { min: 1, step: 1 } }}
                         value={formData.studentsCount}
                         onChange={e =>
                             setFormData({
@@ -262,7 +256,7 @@ const GroupModal = ({ open, onClose, editData }) => {
                         label="Отчисленные студенты (>0)"
                         type="number"
                         required
-                        inputProps={{ min: 1, step: 1 }}
+                        slotProps={{ htmlInput: { min: 1, step: 1 } }}
                         value={formData.expelledStudents}
                         onChange={e =>
                             setFormData({
@@ -275,7 +269,7 @@ const GroupModal = ({ open, onClose, editData }) => {
                     <TextField
                         label="Переведенные студенты"
                         type="number"
-                        inputProps={{ min: 1, step: 1 }}
+                        slotProps={{ htmlInput: { min: 1, step: 1 } }}
                         value={formData.transferredStudents}
                         onChange={e =>
                             setFormData({
@@ -308,7 +302,7 @@ const GroupModal = ({ open, onClose, editData }) => {
                         label="Студенты к отчислению (>0)"
                         type="number"
                         required
-                        inputProps={{ min: 1, step: 1 }}
+                        slotProps={{ htmlInput: { min: 1, step: 1 } }}
                         value={formData.shouldBeExpelled}
                         onChange={e =>
                             setFormData({
@@ -322,7 +316,7 @@ const GroupModal = ({ open, onClose, editData }) => {
                         label="Средний балл (>0)"
                         type="number"
                         required
-                        inputProps={{ min: 1, step: 1 }}
+                        slotProps={{ htmlInput: { min: 1, step: 1 } }}
                         value={formData.averageMark}
                         onChange={e =>
                             setFormData({

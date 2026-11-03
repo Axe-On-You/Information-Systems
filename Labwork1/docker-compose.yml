@@ -1,31 +1,39 @@
 services:
   pg:
     image: postgres:15-alpine
-    container_name: is_postgres
     environment:
       POSTGRES_DB: ${DB_NAME:-studs}
-      POSTGRES_USER: ${DB_USER}
-      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_USER: ${DB_USER:?Set DB_USER in .env}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
     ports:
-      - "5432:5432"
+      - "127.0.0.1:${DB_PORT:-15432}:5432"
     volumes:
       - pg_data:/var/lib/postgresql/data
     restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 5s
+      timeout: 3s
+      retries: 20
 
   wildfly:
-    image: quay.io/wildfly/wildfly:latest
-    container_name: is_wildfly
+    image: quay.io/wildfly/wildfly:41.0.1.Final-jdk21
     ports:
-      - "8080:8080"
-      - "9990:9990"
+      - "127.0.0.1:${APP_PORT:-8080}:8080"
     environment:
-      DB_URL: ${DB_URL:-jdbc:postgresql://pg:5432/studs}
-      DB_USER: ${DB_USER}
-      DB_PASSWORD: ${DB_PASSWORD}
+      DB_URL: ${DB_URL:-jdbc:postgresql://pg:5432/${DB_NAME:-studs}}
+      DB_USER: ${DB_USER:?Set DB_USER in .env}
+      DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
     volumes:
-      - ./target/study-group-service-1.0-SNAPSHOT.war:/opt/jboss/wildfly/standalone/deployments/ROOT.war
+      - type: bind
+        source: ./target/study-group-service-1.0-SNAPSHOT.war
+        target: /opt/jboss/wildfly/standalone/deployments/ROOT.war
+        read_only: true
+        bind:
+          create_host_path: false
     depends_on:
-      - pg
+      pg:
+        condition: service_healthy
     restart: unless-stopped
 
 volumes:

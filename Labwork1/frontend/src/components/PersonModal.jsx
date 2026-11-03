@@ -173,7 +173,7 @@ const PersonModal = ({ open, onClose }) => {
                         }
                         onFocus={() => setIsDateFocused(true)}
                         onBlur={() => setIsDateFocused(false)}
-                        InputLabelProps={{ shrink: showDatePicker }}
+                        slotProps={{ inputLabel: { shrink: showDatePicker } }}
                     />
 
                     <FormControl required>
@@ -246,11 +246,11 @@ const PersonModal = ({ open, onClose }) => {
                         Локация (опционально)
                     </Typography>
 
-                    <Box display="flex" gap={1}>
+                    <Box sx={{ display: 'flex', gap: 1 }}>
                         <TextField
                             label="X (double)"
                             type="number"
-                            inputProps={{ step: 'any' }}
+                            slotProps={{ htmlInput: { step: 'any' } }}
                             value={formData.locationX}
                             onChange={e =>
                                 setFormData({
@@ -263,7 +263,7 @@ const PersonModal = ({ open, onClose }) => {
                         <TextField
                             label="Y (int)"
                             type="number"
-                            inputProps={{ step: 1 }}
+                            slotProps={{ htmlInput: { step: 1 } }}
                             value={formData.locationY}
                             onChange={e =>
                                 setFormData({

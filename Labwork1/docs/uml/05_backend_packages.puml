@@ -1,5 +1,4 @@
 @startuml
-' Source snapshot: Axe-On-You/Information-Systems @ 74ea4e5419385fdc6249b3274acea6c3fe4301eb
 skinparam backgroundColor white
 skinparam shadowing false
 skinparam classAttributeIconSize 0
@@ -28,7 +27,6 @@ package "com.lab.repository" as n3 {
   interface "StudyGroupDao"
   class "StudyGroupDaoImpl"
   interface "PersonDao"
-  class "PersonDaoImpl"
 }
 package "com.lab.model" as n4 {
   class "StudyGroup"
@@ -51,6 +49,7 @@ n0 ..> n3 : «scan»
 n0 ..> n4 : «scan» / «entity scan»
 legend bottom
 Стрелка идёт от зависимого пакета к используемому. Без подписи — зависимости по импортам.
+PersonDao наследует JpaRepository; @EnableJpaRepositories включает создание репозиториев.
 «scan» — @ComponentScan("com.lab"); «entity scan» — setPackagesToScan("com.lab.model").
 Сам пакет config также попадает в component scan; петля к себе опущена.
 endlegend

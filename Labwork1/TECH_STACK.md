@@ -6,6 +6,8 @@
 
 - Java 17
 - Spring MVC 7
+- Spring Data JPA 4 / EclipseLink
+- Lombok (annotation processing)
 - EclipseLink / JPA
 - PostgreSQL
 - React 19
@@ -115,7 +117,7 @@ http://localhost:8080
 - Java 17;
 - Maven;
 - WildFly 41.0.1.Final;
-- PostgreSQL на хосте `pg).
+- PostgreSQL на хосте `pg`.
 
 Backend запускается на порту:
 

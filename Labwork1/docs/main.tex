@@ -1,0 +1,177 @@
+% !TeX program = xelatex
+\documentclass[a4paper,12pt]{article}
+% Личная преамбула и титульный лист; заполнить поля текущей работы.
+\newcommand{\LabSubject}{Информационные системы}
+\newcommand{\LabWorkType}{ЛАБОРАТОРНАЯ РАБОТА}
+\newcommand{\LabNumber}{1}
+\newcommand{\LabTopic}{Информационная система управления учебными группами}
+\newcommand{\LabVariant}{33558} % Пустое значение скрывает строку варианта.
+\newcommand{\LabAuthor}{Михайлов Петр Сергеевич}
+\newcommand{\LabGroup}{P3311}
+\newcommand{\LabTeacher}{Тюрин Иван Николаевич}
+\newcommand{\LabYear}{2026}
+
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T2A]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage[russian]{babel}
+\else
+  \usepackage{fontspec}
+  \usepackage{polyglossia}
+  \setdefaultlanguage{russian}
+  \setotherlanguage{english}
+  \IfFontExistsTF{Times New Roman}{%
+    \setmainfont{Times New Roman}\newfontfamily\cyrillicfont{Times New Roman}}{%
+    \IfFontExistsTF{NimbusRoman-Regular.otf}{%
+      \setmainfont{NimbusRoman}[Extension=.otf,UprightFont=*-Regular,BoldFont=*-Bold,ItalicFont=*-Italic,BoldItalicFont=*-BoldItalic]
+      \newfontfamily\cyrillicfont{NimbusRoman}[Extension=.otf,UprightFont=*-Regular,BoldFont=*-Bold,ItalicFont=*-Italic,BoldItalicFont=*-BoldItalic]
+    }{\setmainfont{DejaVu Serif}\newfontfamily\cyrillicfont{DejaVu Serif}}}
+  \IfFontExistsTF{DejaVu Sans}{\setsansfont{DejaVu Sans}\newfontfamily\cyrillicfontsf{DejaVu Sans}}{\setsansfont{Arial}\newfontfamily\cyrillicfontsf{Arial}}
+  \IfFontExistsTF{DejaVu Sans Mono}{\setmonofont{DejaVu Sans Mono}\newfontfamily\cyrillicfonttt{DejaVu Sans Mono}}{\setmonofont{Consolas}\newfontfamily\cyrillicfonttt{Consolas}}
+\fi
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx,geometry,listings,xcolor,hyperref,float,booktabs}
+\usepackage{longtable,array,tabularx,caption}
+\usepackage{tikz,pgfplots}
+\usetikzlibrary{arrows.meta,fit,positioning}
+\pgfplotsset{compat=1.18}
+\geometry{left=2cm,right=1.5cm,top=2cm,bottom=2cm}
+\hypersetup{unicode=true,colorlinks=true,linkcolor=black,citecolor=black,urlcolor=blue!60!black,
+ pdftitle={\LabWorkType\space №\LabNumber. \LabTopic},pdfauthor={\LabAuthor}}
+\captionsetup{font=small,labelsep=period}
+\setlength{\parindent}{1.25cm}
+\setlength{\parskip}{.2em}
+\linespread{1.05}
+\raggedbottom
+\setcounter{tocdepth}{2}
+\setlength{\emergencystretch}{2em}
+\tolerance=3000
+\lstdefinestyle{mypython}{language=Python,basicstyle=\ttfamily\scriptsize,
+ keywordstyle=\color{blue!65!black}\bfseries,stringstyle=\color{red!65!black},
+ commentstyle=\color{green!35!black},numbers=left,numberstyle=\tiny\color{gray},
+ stepnumber=1,numbersep=7pt,showstringspaces=false,tabsize=4,frame=single,
+ breaklines=true,breakatwhitespace=false,columns=fullflexible,keepspaces=true,
+ xleftmargin=14pt,framexleftmargin=10pt,backgroundcolor=\color{gray!3}}
+\lstset{style=mypython}
+
+\usepackage{pdflscape}
+\begin{document}
+\begin{titlepage}
+\centering
+{\fontsize{11}{13}\selectfont\textbf{Министерство науки и высшего образования Российской Федерации}}\\
+{\fontsize{7}{10}\selectfont ФЕДЕРАЛЬНОЕ ГОСУДАРСТВЕННОЕ АВТОНОМНОЕ ОБРАЗОВАТЕЛЬНОЕ УЧРЕЖДЕНИЕ ВЫСШЕГО ОБРАЗОВАНИЯ}\\
+\vspace{.2cm}
+{\fontsize{14}{17}\selectfont\textbf{«НАЦИОНАЛЬНЫЙ ИССЛЕДОВАТЕЛЬСКИЙ УНИВЕРСИТЕТ ИТМО»}}
+\vspace{1cm}
+
+{\fontsize{12}{14}\selectfont\textbf{Факультет программной инженерии и компьютерной техники}}
+\vspace{1cm}
+
+{\fontsize{12}{14}\selectfont\textbf{Дисциплина: \LabSubject}}
+\vspace*{\fill}
+
+{\fontsize{18}{22}\selectfont\textbf{\LabWorkType\ №\LabNumber}}\\
+\vspace{.5cm}
+{\fontsize{14}{17}\selectfont\textbf{по теме: «\LabTopic»}}
+\vspace{1.5cm}
+
+\ifx\LabVariant\empty\else{\fontsize{12}{14}\selectfont\textbf{Вариант: \LabVariant}}\fi
+\vspace{1.5cm}
+\begin{flushright}
+\fontsize{12}{14}\selectfont
+Выполнил:\\
+\LabAuthor\\
+Группа: \LabGroup\\[1em]
+Преподаватель:\\
+\LabTeacher
+\end{flushright}
+\vfill
+{\fontsize{12}{14}\selectfont Санкт-Петербург, \LabYear}
+\end{titlepage}
+\setcounter{page}{2}
+{\small\setlength{\parskip}{0pt}\tableofcontents}
+\newpage
+
+% Здесь располагается содержание текущей работы.
+
+\section{Текст задания}
+Вариант №33558. Необходимо разработать информационную систему управления учебными группами на основе Spring MVC, EclipseLink и PostgreSQL.
+\input{assignment.tex}
+\clearpage
+\section{Устройство приложения}
+Приложение разделено на клиентскую и серверную части. Интерфейс React с Redux Toolkit отправляет HTTP-запросы к Spring MVC. Контроллеры принимают параметры и JSON, проверяют входные данные и вызывают сервисы. Сервисы реализуют бизнес-правила, а репозитории обращаются к PostgreSQL через JPA-провайдер EclipseLink.
+
+Backend содержит 23 объявленных Java-типа в пяти пакетах: \texttt{config}, \texttt{controller}, \texttt{service}, \texttt{repository} и \texttt{model}. Для стандартных операций с администраторами \texttt{PersonDao} наследует \texttt{JpaRepository<Person, Long>}; реализацию предоставляет Spring Data JPA. \texttt{StudyGroupDaoImpl} использует EntityManager и Criteria API для фильтрации по точному совпадению, сортировки, подсчёта и постраничного вывода групп. Необязательный администратор учитывается через LEFT JOIN.
+
+Транзакции управляются Spring через \texttt{JpaTransactionManager}. Методы чтения отмечены \texttt{readOnly = true}; операции изменения объединяют необходимые обращения к данным в одну транзакцию. Перевод студентов меняет обе группы атомарно. Флаг readOnly обозначает назначение операции и возможности оптимизации провайдера; ограничения доступа к записи задаются отдельно.
+
+\section{UML-диаграммы разработанного приложения}
+\subsection{Модель данных}
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth,height=.70\textheight,keepaspectratio]{assets/01_model.png}
+\caption{Классы модели данных и перечисления}
+\end{figure}
+Знаки $+$, $-$ и $\#$ обозначают public, private и protected. Композиция отражает управление жизненным циклом через cascade и orphanRemoval. Конструкторы и методы доступа к полям опущены.
+
+\clearpage
+\begin{landscape}
+\subsection{Управление учебными группами}
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth,height=145mm,keepaspectratio]{assets/02_study_groups.png}
+\caption{Контроллер, бизнес-логика и доступ к данным учебных групп}
+\end{figure}
+\end{landscape}
+
+\clearpage
+\begin{landscape}
+\subsection{Администраторы и уведомления SSE}
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth,height=145mm,keepaspectratio]{assets/03_person_sse.png}
+\caption{Управление администраторами и синхронизация клиентов}
+\end{figure}
+\end{landscape}
+
+\clearpage
+\begin{landscape}
+\subsection{Конфигурация и обработка ошибок}
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth,height=145mm,keepaspectratio]{assets/04_config_errors.png}
+\caption{Конфигурация приложения и обработчик исключений}
+\end{figure}
+\end{landscape}
+
+\clearpage
+\subsection{Пакеты серверной части}
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth,height=.74\textheight,keepaspectratio]{assets/05_backend_packages.png}
+\caption{Пакеты backend и зависимости между ними}
+\end{figure}
+
+\clearpage
+\subsection{Пакеты клиентской части}
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth,height=.74\textheight,keepaspectratio]{assets/06_frontend_packages.png}
+\caption{Каталоги модулей frontend и зависимости по импортам}
+\end{figure}
+
+\clearpage
+\subsection{Модель и бизнес-логика}
+Сущности \texttt{Coordinates}, \texttt{Location} и \texttt{Person} имеют собственные идентификаторы типа Long. Числовые поля с типами-обёртками позволяют различать отсутствие значения и число. Ограничения Jakarta Validation проверяют значения Java-объектов, а NOT NULL, CHECK и внешние ключи обеспечивают целостность данных в PostgreSQL. Полные SQL-описания типов не подменяют правила валидации. Значения перечислений сохраняются по именам констант.
+
+Связи \texttt{StudyGroup.\allowbreak coordinates} и \texttt{Person.\allowbreak location} заданы через \texttt{@OneToOne} с параметрами \texttt{cascade = ALL} и \texttt{orphanRemoval = true}. Координаты обязательны, местоположение человека может отсутствовать. Связь \texttt{StudyGroup.\allowbreak groupAdmin} имеет тип ManyToOne: один человек может быть администратором нескольких групп. При попытке удалить связанного администратора сервис отменяет операцию; ссылочная целостность дополнительно обеспечивается внешним ключом БД.
+
+\texttt{Person.\allowbreak compareTo()} сравнивает сначала имена, затем даты рождения. Этот порядок используется при поиске групп, у которых администратор меньше заданного. \texttt{StudyGroup.\allowbreak onCreate()} устанавливает дату создания перед сохранением. Идентификаторы формируются средствами PostgreSQL.
+
+Специальные операции находятся в \texttt{StudyGroupServiceImpl}. Подсчёты и сравнение администраторов выполняются в Java по коллекциям DAO. При отчислении всех студентов или переводе из исходной группы \texttt{studentsCount} принимает null: отсутствие значения разрешено, а ненулевое значение должно быть положительным. Атомарность перевода обеспечивается общей транзакцией; для конкурентных изменений необходим отдельный выбор стратегии блокировок или версионирования.
+
+\texttt{SseService.notifyAfterCommit()} регистрирует callback синхронизации транзакции. После успешной фиксации сервер отправляет событие \texttt{update}. Клиентские SSE-подписки получают уведомление и повторно загружают группы и администраторов. При откате уведомление об успешном изменении не отправляется.
+
+\section{Исходный код системы}
+Репозиторий: \url{https://github.com/Axe-On-You/Information-Systems}.
+
+\section{Выводы по работе}
+Разработано веб-приложение управления учебными группами. Реализованы создание, просмотр, изменение и удаление объектов, работа с администраторами, точная фильтрация, сортировка и постраничный вывод. Пять специальных операций выполняются в слое бизнес-логики без вызова хранимых функций и процедур БД.
+
+Spring MVC обрабатывает HTTP-запросы, EclipseLink отображает модель на PostgreSQL, React и Redux Toolkit управляют интерфейсом. Валидация и обработчики исключений сообщают о некорректном вводе и недопустимых действиях. Транзакции объединяют изменения бизнес-операций, а SSE синхронизирует интерфейсы после commit. UML-диаграммы отражают структуру приложения, связи сущностей и зависимости пакетов.
+\end{document}

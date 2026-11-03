@@ -128,36 +128,36 @@ const SpecialOpsPanel = () => {
             <Divider sx={{ mb: 3 }} />
 
             <Stack spacing={4}>
-                <Box display="flex" gap={2} flexWrap="wrap" alignItems="center">
+                <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap', alignItems: 'center' }}>
                     <TextField size="small" type="number" label="ID администратора" value={adminIdCount} onChange={e => setAdminIdCount(e.target.value)} />
                     <Button variant="contained" onClick={handleCountAdmin} sx={{ whiteSpace: 'nowrap' }}>Подсчет групп по админу</Button>
                     {resCountAdmin !== null && <Typography fontWeight="bold" color="primary">Результат: {resCountAdmin}</Typography>}
                 </Box>
 
-                <Box display="flex" gap={2} flexWrap="wrap" alignItems="center">
+                <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap', alignItems: 'center' }}>
                     <TextField size="small" type="number" label="К отчислению > X" value={expelledVal} onChange={e => setExpelledVal(e.target.value)} />
                     <Button variant="contained" onClick={handleCountExpelled}>Подсчитать</Button>
                     {resExpelledGreater !== null && <Typography fontWeight="bold" color="primary">Результат: {resExpelledGreater}</Typography>}
                 </Box>
 
-                <Box display="flex" gap={2} flexWrap="wrap" alignItems="center">
+                <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap', alignItems: 'center' }}>
                     <TextField size="small" type="number" label="Сравнить с админом (ID)" value={adminIdLess} onChange={e => setAdminIdLess(e.target.value)} />
                     <Button variant="contained" onClick={handleGetAdminLess}>Найти группы (Admin {'<'} X)</Button>
                 </Box>
                 {lessThanData.length > 0 && (
-                    <Box p={2} border="1px dashed #ccc" borderRadius={1} bgcolor="#f9f9f9">
+                    <Box sx={{ p: 2, border: '1px dashed #ccc', borderRadius: 1, bgcolor: '#f9f9f9' }}>
                         <Typography variant="subtitle2">
                             Найденные ID групп: {lessThanData.map(group => group.id).join(', ')}
                         </Typography>
                     </Box>
                 )}
 
-                <Box display="flex" gap={2} flexWrap="wrap" alignItems="center">
+                <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap', alignItems: 'center' }}>
                     <TextField size="small" type="number" label="ID группы" value={expelGroupId} onChange={e => setExpelGroupId(e.target.value)} />
                     <Button color="error" variant="contained" onClick={handleExpelAll}>Отчислить всех</Button>
                 </Box>
 
-                <Box display="flex" gap={2} flexWrap="wrap" alignItems="center">
+                <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap', alignItems: 'center' }}>
                     <TextField size="small" type="number" label="Исходная группа (ID)" value={transferSource} onChange={e => setTransferSource(e.target.value)} />
                     <TextField size="small" type="number" label="Целевая группа (ID)" value={transferTarget} onChange={e => setTransferTarget(e.target.value)} />
                     <Button color="warning" variant="contained" onClick={handleTransfer}>Перевести студентов</Button>

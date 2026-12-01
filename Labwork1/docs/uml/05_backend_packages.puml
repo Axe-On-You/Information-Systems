@@ -12,6 +12,7 @@ package "com.lab.config" as n0 {
 }
 package "com.lab.controller" as n1 {
   class "StudyGroupController"
+  class "GroupPage" as groupPage <<record>>
   class "PersonController"
   class "SseController"
   class "GlobalExceptionHandler"
@@ -45,12 +46,12 @@ n2 ..> n4
 n3 ..> n4
 n0 ..> n1 : «scan»
 n0 ..> n2 : «scan»
-n0 ..> n3 : «scan»
-n0 ..> n4 : «scan» / «entity scan»
+n0 ..> n3 : «repository scan»
+n0 ..> n4 : «entity scan»
 legend bottom
 Стрелка идёт от зависимого пакета к используемому. Без подписи — зависимости по импортам.
 Оба DAO наследуют JpaRepository; StudyGroupDao также наследует JpaSpecificationExecutor; @EnableJpaRepositories включает создание репозиториев.
-«scan» — @ComponentScan("com.lab"); «entity scan» — setPackagesToScan("com.lab.model").
-Сам пакет config также попадает в component scan; петля к себе опущена.
+WebConfig сканирует controller. JpaConfig загружает service и репозитории в корневой контекст.
+«entity scan» — setPackagesToScan("com.lab.model").
 endlegend
 @enduml

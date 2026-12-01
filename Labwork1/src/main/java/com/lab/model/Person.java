@@ -1,6 +1,7 @@
 package com.lab.model;
 
 import jakarta.persistence.*;
+import jakarta.validation.Valid;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.NoArgsConstructor;
@@ -37,6 +38,7 @@ public class Person implements Comparable<Person> {
     @Column(name = "hair_color", nullable = false)
     private Color hairColor;
 
+    @Valid
     @OneToOne(cascade = CascadeType.ALL, orphanRemoval = true)
     @JoinColumn(name = "location_id")
     private Location location;

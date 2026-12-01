@@ -10,12 +10,12 @@ import {
     Button,
     Typography
 } from '@mui/material';
-import api from '../api/axios';
+import api, { apiErrorMessage } from '../api/axios';
 
 const valueOrDash = value =>
     value === null || value === undefined || value === '' ? '—' : value;
 
-const GroupViewModal = ({ open, groupId, onClose }) => {
+const GroupViewModal = ({ open, groupId, dataRevision, onClose }) => {
     const [group, setGroup] = useState(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
@@ -31,6 +31,7 @@ const GroupViewModal = ({ open, groupId, onClose }) => {
         api.get('/study-groups/' + groupId, { signal: controller.signal })
             .then(response => {
                 if (active) {
+                    setError('');
                     setGroup(response.data);
                 }
             })
@@ -38,11 +39,7 @@ const GroupViewModal = ({ open, groupId, onClose }) => {
                 if (!active) {
                     return;
                 }
-                setError(
-                    requestError.response?.data?.error ||
-                    requestError.message ||
-                    'Не удалось получить данные группы'
-                );
+                setError(apiErrorMessage(requestError));
             })
             .finally(() => {
                 if (active) {
@@ -54,7 +51,7 @@ const GroupViewModal = ({ open, groupId, onClose }) => {
             active = false;
             controller.abort();
         };
-    }, [open, groupId]);
+    }, [open, groupId, dataRevision]);
 
     const admin = group?.groupAdmin;
     const location = admin?.location;

@@ -13,7 +13,7 @@ import {
 } from '@mui/material';
 import { useDispatch, useSelector } from 'react-redux';
 import { fetchGroups, fetchPersons, showNotification } from '../store/groupSlice';
-import api from '../api/axios';
+import api, { apiErrorMessage } from '../api/axios';
 
 const emptyForm = {
     name: '',
@@ -140,9 +140,7 @@ const GroupModal = ({ open, onClose, editData }) => {
             averageMark: Number(formData.averageMark),
             semesterEnum: formData.semesterEnum || null,
             groupAdmin: formData.adminId
-                ? persons.find(
-                    person => String(person.id) === String(formData.adminId)
-                ) || null
+                ? { id: formData.adminId }
                 : null
         };
 
@@ -164,15 +162,8 @@ const GroupModal = ({ open, onClose, editData }) => {
             dispatch(fetchGroups());
             onClose();
         } catch (error) {
-            const data = error.response?.data;
-            const message = data
-                ? Object.entries(data)
-                    .map(([field, msg]) => field + ': ' + msg)
-                    .join(' | ')
-                : (error.message || 'Ошибка сервера');
-
             dispatch(showNotification({
-                message: 'Ошибка: ' + message,
+                message: 'Ошибка: ' + apiErrorMessage(error),
                 severity: 'error'
             }));
         }

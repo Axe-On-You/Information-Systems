@@ -19,19 +19,23 @@ function App() {
     const [personModalOpen, setPersonModalOpen] = useState(false);
     const [personListModalOpen, setPersonListModalOpen] = useState(false);
     const [viewGroupId, setViewGroupId] = useState(null);
+    const [dataRevision, setDataRevision] = useState(0);
     const [editingGroup, setEditingGroup] = useState(null);
 
     useEffect(() => {
         const eventSource = new EventSource(`${API_BASE_URL}/stream`);
 
         const handleUpdate = () => {
+            setDataRevision(revision => revision + 1);
             dispatch(fetchGroups());
             dispatch(fetchPersons());
         };
 
+        eventSource.addEventListener('open', handleUpdate);
         eventSource.addEventListener('update', handleUpdate);
 
         return () => {
+            eventSource.removeEventListener('open', handleUpdate);
             eventSource.removeEventListener('update', handleUpdate);
             eventSource.close();
         };
@@ -74,6 +78,7 @@ function App() {
                 key={viewGroupId}
                 open={viewGroupId !== null}
                 groupId={viewGroupId}
+                dataRevision={dataRevision}
                 onClose={() => setViewGroupId(null)}
             />}
 

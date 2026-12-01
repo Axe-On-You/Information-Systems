@@ -14,7 +14,7 @@ import {
 import DeleteIcon from '@mui/icons-material/Delete';
 import { useDispatch, useSelector } from 'react-redux';
 import { fetchPersons, showNotification } from '../store/groupSlice';
-import api from '../api/axios';
+import api, { apiErrorMessage } from '../api/axios';
 
 const PersonListModal = ({ open, onClose }) => {
     const dispatch = useDispatch();
@@ -41,13 +41,8 @@ const PersonListModal = ({ open, onClose }) => {
 
             dispatch(fetchPersons());
         } catch (error) {
-            const data = error.response?.data;
-            const message = data
-                ? (data.error || Object.values(data).join(' | '))
-                : (error.message || 'Ошибка сервера');
-
             dispatch(showNotification({
-                message: 'Ошибка удаления: ' + message,
+                message: 'Ошибка удаления: ' + apiErrorMessage(error),
                 severity: 'error'
             }));
         }

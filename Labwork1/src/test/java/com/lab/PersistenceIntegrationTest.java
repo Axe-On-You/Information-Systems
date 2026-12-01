@@ -1,6 +1,8 @@
 package com.lab;
 
 import com.lab.config.JpaConfig;
+import com.lab.controller.PersonController;
+import com.lab.controller.StudyGroupController;
 import com.lab.model.*;
 import com.lab.repository.*;
 import com.lab.service.*;
@@ -15,6 +17,10 @@ import org.springframework.transaction.support.*;
 import java.sql.*;
 import java.time.LocalDate;
 import java.util.*;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.Future;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -29,13 +35,8 @@ class PersistenceIntegrationTest {
     static StudyGroupService groupService;
     static PersonService personService;
 
-    @Configuration
-    @Import(JpaConfig.class)
-    @ComponentScan(basePackageClasses = StudyGroupServiceImpl.class)
-    static class TestConfig {}
-
     @BeforeAll static void start() {
-        context = new AnnotationConfigApplicationContext(TestConfig.class);
+        context = new AnnotationConfigApplicationContext(JpaConfig.class);
         emf = context.getBean(EntityManagerFactory.class);
         tx = new TransactionTemplate(context.getBean(PlatformTransactionManager.class));
         persons = context.getBean(PersonDao.class);
@@ -143,6 +144,65 @@ class PersistenceIntegrationTest {
             assertEquals(5L, groupService.findById(target.getId()).getStudentsCount());
         } finally {
             try (Connection c = connection(); Statement s = c.createStatement()) { s.execute("ALTER TABLE study_group DROP CONSTRAINT test_target_limit"); }
+        }
+    }
+
+    @Test void createRejectsServerAssignedFieldsAndAcceptsAnExistingAdmin() {
+        var people = new PersonController(personService);
+        var collection = new StudyGroupController(groupService);
+        Person admin = people.create(person("Original"));
+        StudyGroup original = collection.create(group("Original", 2L, admin));
+
+        Person submitted = person("Replacement");
+        submitted.setId(admin.getId());
+        assertThrows(IllegalArgumentException.class, () -> people.create(submitted));
+        submitted.setId(null);
+        submitted.getLocation().setId(admin.getLocation().getId());
+        assertThrows(IllegalArgumentException.class, () -> people.create(submitted));
+
+        StudyGroup duplicate = group("Replacement", 1L, null);
+        duplicate.setId(original.getId());
+        assertThrows(IllegalArgumentException.class, () -> collection.create(duplicate));
+        duplicate.setId(null);
+        duplicate.getCoordinates().setId(original.getCoordinates().getId());
+        assertThrows(IllegalArgumentException.class, () -> collection.create(duplicate));
+        duplicate.getCoordinates().setId(null);
+        duplicate.setCreationDate(original.getCreationDate());
+        assertThrows(IllegalArgumentException.class, () -> collection.create(duplicate));
+
+        assertEquals(1L, persons.count());
+        assertEquals(1L, groups.count());
+        assertEquals("Original", groupService.findById(original.getId()).getName());
+        assertEquals(admin.getId(), original.getGroupAdmin().getId());
+    }
+
+    @Test void simultaneousTransfersPreserveBothContributions() throws Exception {
+        long left = groupService.save(group("Left", 3L, null)).getId();
+        long right = groupService.save(group("Right", 7L, null)).getId();
+        long target = groupService.save(group("Target", 2L, null)).getId();
+        var pool = Executors.newFixedThreadPool(2);
+        var ready = new CountDownLatch(2);
+        var start = new CountDownLatch(1);
+        try {
+            var transfers = new ArrayList<Future<Void>>();
+            for (long source : List.of(left, right)) {
+                transfers.add(pool.submit(() -> {
+                    ready.countDown();
+                    start.await();
+                    groupService.transferStudents(source, target);
+                    return null;
+                }));
+            }
+            assertTrue(ready.await(5, TimeUnit.SECONDS));
+            start.countDown();
+            for (var transfer : transfers) transfer.get(10, TimeUnit.SECONDS);
+            emf.getCache().evictAll();
+            assertEquals(12L, groupService.findById(target).getStudentsCount());
+            assertNull(groupService.findById(left).getStudentsCount());
+            assertNull(groupService.findById(right).getStudentsCount());
+        } finally {
+            start.countDown();
+            pool.shutdownNow();
         }
     }
 

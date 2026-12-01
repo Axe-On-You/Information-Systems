@@ -26,10 +26,10 @@ interface "JpaRepository<Person, Long>" as n4 <<Spring Data JPA>> {
   + save(person: Person): Person
   + findById(id: Long): Optional<Person>
   + findAll(): List<Person>
-  + deleteById(id: Long): void
+  + delete(person: Person): void
 }
 interface "StudyGroupDao" as n5 {
-  + findAll(): List<StudyGroup>
+  + existsByGroupAdmin_Id(personId: Long): boolean
 }
 class "SseController" as n6 <<RestController>> {
   - sseService: SseService

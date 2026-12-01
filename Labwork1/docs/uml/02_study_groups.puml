@@ -7,7 +7,13 @@ skinparam linetype polyline
 title Классы управления учебными группами
 class "StudyGroupController" as n0 <<RestController>> {
   - studyGroupService: StudyGroupService
+  + getAll(params: Map<String, String>): GroupPage
 }
+class "GroupPage" as page <<record>> {
+  data: List<StudyGroup>
+  total: long
+}
+n0 ..> page
 interface "StudyGroupService" as n1 {
   + save(studyGroup: StudyGroup): StudyGroup
   + findById(id: Long): StudyGroup
@@ -26,11 +32,15 @@ class "StudyGroupServiceImpl" as n2 <<Service / Transactional>> {
   - sseService: SseService
 }
 interface "StudyGroupDao" as n3 <<Spring Data repository>> {
+  + countByGroupAdmin_Id(personId: Long): long
+  + countByShouldBeExpelledGreaterThan(threshold: int): long
+  + existsByGroupAdmin_Id(personId: Long): boolean
+  + findLockedById(id: Long): Optional<StudyGroup>
 }
 interface "JpaRepository<StudyGroup, Long>" as n4 <<Spring Data JPA>> {
   + save(group: StudyGroup): StudyGroup
   + findById(id: Long): Optional<StudyGroup>
-  + deleteById(id: Long): void
+  + delete(group: StudyGroup): void
   + findAll(sort: Sort): List<StudyGroup>
 }
 interface "JpaSpecificationExecutor<StudyGroup>" as n7 <<Spring Data JPA>> {

@@ -14,7 +14,7 @@ public class SseService {
 
     private final List<SseEmitter> emitters = new CopyOnWriteArrayList<>();
 
-    public SseEmitter createEmitter() {
+    public SseEmitter createEmitter() throws IOException {
         SseEmitter emitter = new SseEmitter(-1L);
         emitters.add(emitter);
 
@@ -22,6 +22,7 @@ public class SseService {
         emitter.onTimeout(() -> emitters.remove(emitter));
         emitter.onError(error -> emitters.remove(emitter));
 
+        emitter.send(SseEmitter.event().comment("connected"));
         return emitter;
     }
 
@@ -46,7 +47,7 @@ public class SseService {
                                 .name("update")
                                 .data("Data changed")
                 );
-            } catch (IOException e) {
+            } catch (IOException | IllegalStateException e) {
                 emitters.remove(emitter);
             }
         }

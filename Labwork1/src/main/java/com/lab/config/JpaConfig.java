@@ -1,6 +1,7 @@
 package com.lab.config;
 
 import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.ComponentScan;
 import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
@@ -14,6 +15,7 @@ import javax.sql.DataSource;
 import java.util.Properties;
 
 @Configuration
+@ComponentScan("com.lab.service")
 @EnableTransactionManagement
 @EnableJpaRepositories(basePackages = "com.lab.repository")
 public class JpaConfig {

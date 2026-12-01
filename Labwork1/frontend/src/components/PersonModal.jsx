@@ -15,7 +15,7 @@ import {
 } from '@mui/material';
 import { useDispatch } from 'react-redux';
 import { fetchPersons, showNotification } from '../store/groupSlice';
-import api from '../api/axios';
+import api, { apiErrorMessage } from '../api/axios';
 
 const initialForm = {
     name: '',
@@ -123,13 +123,8 @@ const PersonModal = ({ open, onClose }) => {
             setFormData(initialForm);
             onClose();
         } catch (error) {
-            const data = error.response?.data;
-            const message = data
-                ? (data.error || Object.values(data).join(' | '))
-                : (error.message || 'Ошибка сервера');
-
             dispatch(showNotification({
-                message: 'Ошибка: ' + message,
+                message: 'Ошибка: ' + apiErrorMessage(error),
                 severity: 'error'
             }));
         }

@@ -12,7 +12,7 @@ import {
     clearAllFilters,
     showNotification
 } from '../store/groupSlice';
-import api from '../api/axios';
+import api, { apiErrorMessage } from '../api/axios';
 
 const columns = [
     { id: 'id', label: 'ID', sortable: false, filterable: false },
@@ -79,7 +79,7 @@ const GroupTable = ({ onEdit, onView }) => {
         } catch (error) {
             dispatch(showNotification({
                 message: 'Ошибка удаления: ' +
-                    (error.response?.data?.error || error.message),
+                    apiErrorMessage(error),
                 severity: 'error'
             }));
         }

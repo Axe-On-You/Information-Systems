@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Paper, Typography, TextField, Button, Box, Divider, Stack } from '@mui/material';
 import { useDispatch } from 'react-redux';
 import { fetchGroups, showNotification } from '../store/groupSlice';
-import api from '../api/axios';
+import api, { apiErrorMessage } from '../api/axios';
 
 const SpecialOpsPanel = () => {
     const dispatch = useDispatch();
@@ -47,7 +47,7 @@ const SpecialOpsPanel = () => {
             dispatch(showNotification({ message: 'Подсчет завершен', severity: 'success' }));
         } catch (error) {
             dispatch(showNotification({
-                message: error.response?.data?.error || 'Ошибка подсчета',
+                message: 'Ошибка подсчета: ' + apiErrorMessage(error),
                 severity: 'error'
             }));
         }
@@ -63,7 +63,7 @@ const SpecialOpsPanel = () => {
             dispatch(showNotification({ message: 'Подсчет завершен', severity: 'success' }));
         } catch (error) {
             dispatch(showNotification({
-                message: error.response?.data?.error || 'Ошибка подсчета',
+                message: 'Ошибка подсчета: ' + apiErrorMessage(error),
                 severity: 'error'
             }));
         }
@@ -84,7 +84,7 @@ const SpecialOpsPanel = () => {
             }
         } catch (error) {
             dispatch(showNotification({
-                message: error.response?.data?.error || 'Ошибка поиска',
+                message: 'Ошибка поиска: ' + apiErrorMessage(error),
                 severity: 'error'
             }));
         }
@@ -98,7 +98,7 @@ const SpecialOpsPanel = () => {
             dispatch(showNotification({ message: 'Студенты отчислены', severity: 'success' }));
         } catch (error) {
             dispatch(showNotification({
-                message: error.response?.data?.error || 'Ошибка отчисления',
+                message: 'Ошибка отчисления: ' + apiErrorMessage(error),
                 severity: 'error'
             }));
         }
@@ -116,7 +116,7 @@ const SpecialOpsPanel = () => {
             dispatch(showNotification({ message: 'Студенты переведены', severity: 'success' }));
         } catch (error) {
             dispatch(showNotification({
-                message: error.response?.data?.error || 'Ошибка перевода',
+                message: 'Ошибка перевода: ' + apiErrorMessage(error),
                 severity: 'error'
             }));
         }

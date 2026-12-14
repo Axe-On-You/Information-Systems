@@ -1,0 +1,60 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam defaultFontName DejaVu Sans
+skinparam linetype polyline
+title Классы управления администраторами и SSE
+class "PersonController" as n0 <<RestController>> {
+  - personService: PersonService
+}
+interface "PersonService" as n1 {
+  + save(person: Person): Person
+  + findById(id: Long): Person
+  + findAll(): List<Person>
+  + update(person: Person): Person
+  + delete(id: Long): void
+}
+class "PersonServiceImpl" as n2 <<Service / Transactional>> {
+  - personDao: PersonDao
+  - studyGroupDao: StudyGroupDao
+  - sseService: SseService
+}
+interface "PersonDao" as n3 <<Spring Data repository>> {
+}
+interface "JpaRepository<Person, Long>" as n4 <<Spring Data JPA>> {
+  + save(person: Person): Person
+  + findById(id: Long): Optional<Person>
+  + findAll(): List<Person>
+  + delete(person: Person): void
+}
+interface "StudyGroupDao" as n5 {
+  + existsByGroupAdmin_Id(personId: Long): boolean
+}
+class "SseController" as n6 <<RestController>> {
+  - sseService: SseService
+  + stream(): SseEmitter
+}
+class "SseService" as n7 <<Service>> {
+  - emitters: List<SseEmitter>
+  + createEmitter(): SseEmitter
+  + notifyAfterCommit(): void
+  - notifyClients(): void
+}
+class "SseEmitter" as n8 <<Spring MVC>> {
+}
+n0 --> n1 : personService
+n1 -[hidden]right-> n2
+n2 ..|> n1
+n2 --> n3 : personDao
+n2 --> n5 : studyGroupDao
+n2 --> n7 : sseService
+n3 --|> n4
+n6 --> n7 : sseService
+n7 "1" --> "0..*" n8 : emitters
+legend bottom
+Spring Data предоставляет реализацию PersonDao поверх JPA и EclipseLink.
+PersonServiceImpl обращается к StudyGroupDao, чтобы запретить удаление связанного администратора.
+SseService хранит подписчиков и уведомляет их после commit транзакции; повтор операций реализаций опущен.
+endlegend
+@enduml

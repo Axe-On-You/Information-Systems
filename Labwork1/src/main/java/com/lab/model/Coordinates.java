@@ -1,8 +1,13 @@
 package com.lab.model;
 
 import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.Setter;
+import lombok.NoArgsConstructor;
 import jakarta.validation.constraints.NotNull;
-
+@Getter
+@Setter
+@NoArgsConstructor
 @Entity
 @Table(name = "coordinates")
 public class Coordinates {
@@ -19,14 +24,4 @@ public class Coordinates {
     @Column(name = "y", nullable = false)
     private Long y;
 
-    public Coordinates() {}
-
-    public Long getId() { return id; }
-    public void setId(Long id) { this.id = id; }
-
-    public Long getX() { return x; }
-    public void setX(Long x) { this.x = x; }
-
-    public Long getY() { return y; }
-    public void setY(Long y) { this.y = y; }
 }

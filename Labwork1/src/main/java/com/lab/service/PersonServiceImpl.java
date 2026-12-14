@@ -37,14 +37,12 @@ public class PersonServiceImpl implements PersonService {
     }
 
     @Override
-    @Transactional(readOnly = true)
     public Person findById(Long id) {
         return personDao.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Администратор не найден"));
     }
 
     @Override
-    @Transactional(readOnly = true)
     public List<Person> findAll() {
         return personDao.findAll();
     }
@@ -52,30 +50,20 @@ public class PersonServiceImpl implements PersonService {
     @Override
     @Transactional
     public Person update(Person person) {
-        Person updated = personDao.update(person);
-        sseService.notifyAfterCommit();
-        return updated;
+        return save(person);
     }
 
     @Override
     @Transactional
     public void delete(Long id) {
-        personDao.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Администратор не найден"));
-
-        boolean linkedToGroup = studyGroupDao.findAll().stream()
-                .anyMatch(group ->
-                        group.getGroupAdmin() != null
-                                && id.equals(group.getGroupAdmin().getId())
-                );
-
-        if (linkedToGroup) {
+        Person person = findById(id);
+        if (studyGroupDao.existsByGroupAdmin_Id(id)) {
             throw new IllegalStateException(
                     "Нельзя удалить администратора: он связан с учебной группой"
             );
         }
 
-        personDao.delete(id);
+        personDao.delete(person);
         sseService.notifyAfterCommit();
     }
 }

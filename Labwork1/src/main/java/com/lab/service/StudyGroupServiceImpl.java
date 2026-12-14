@@ -4,12 +4,15 @@ import com.lab.model.Person;
 import com.lab.model.StudyGroup;
 import com.lab.repository.PersonDao;
 import com.lab.repository.StudyGroupDao;
+import com.lab.repository.StudyGroupSpecifications;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import jakarta.persistence.EntityNotFoundException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -35,9 +38,7 @@ public class StudyGroupServiceImpl implements StudyGroupService {
     @Transactional
     public StudyGroup save(StudyGroup studyGroup) {
         if (studyGroup.getGroupAdmin() != null && studyGroup.getGroupAdmin().getId() != null) {
-            Person admin = personDao.findById(studyGroup.getGroupAdmin().getId())
-                    .orElseThrow(() -> new EntityNotFoundException("Администратор не найден"));
-            studyGroup.setGroupAdmin(admin);
+            studyGroup.setGroupAdmin(requireAdmin(studyGroup.getGroupAdmin().getId()));
         }
 
         StudyGroup saved = studyGroupDao.save(studyGroup);
@@ -48,8 +49,7 @@ public class StudyGroupServiceImpl implements StudyGroupService {
     @Override
     @Transactional
     public StudyGroup update(StudyGroup updatedGroup) {
-        StudyGroup existing = studyGroupDao.findById(updatedGroup.getId())
-                .orElseThrow(() -> new EntityNotFoundException("Группа не найдена"));
+        StudyGroup existing = findById(updatedGroup.getId());
 
         existing.setName(updatedGroup.getName());
         existing.getCoordinates().setX(updatedGroup.getCoordinates().getX());
@@ -63,20 +63,16 @@ public class StudyGroupServiceImpl implements StudyGroupService {
         existing.setSemesterEnum(updatedGroup.getSemesterEnum());
 
         if (updatedGroup.getGroupAdmin() != null && updatedGroup.getGroupAdmin().getId() != null) {
-            Person admin = personDao.findById(updatedGroup.getGroupAdmin().getId())
-                    .orElseThrow(() -> new EntityNotFoundException("Администратор не найден"));
-            existing.setGroupAdmin(admin);
+            existing.setGroupAdmin(requireAdmin(updatedGroup.getGroupAdmin().getId()));
         } else {
             existing.setGroupAdmin(null);
         }
 
-        StudyGroup saved = studyGroupDao.update(existing);
         sseService.notifyAfterCommit();
-        return saved;
+        return existing;
     }
 
     @Override
-    @Transactional(readOnly = true)
     public StudyGroup findById(Long id) {
         return studyGroupDao.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Группа не найдена"));
@@ -85,78 +81,60 @@ public class StudyGroupServiceImpl implements StudyGroupService {
     @Override
     @Transactional
     public void delete(Long id) {
-        findById(id);
-        studyGroupDao.delete(id);
+        studyGroupDao.delete(findById(id));
         sseService.notifyAfterCommit();
     }
 
     @Override
     @Transactional(readOnly = true)
-    public List<StudyGroup> findAll(
+    public Page<StudyGroup> findAll(
             Map<String, Object> filters,
             int page,
             int size,
             String sortBy,
             boolean asc
     ) {
-        return studyGroupDao.findAll(filters, page, size, sortBy, asc);
-    }
-
-    @Override
-    @Transactional(readOnly = true)
-    public long count(Map<String, Object> filters) {
-        return studyGroupDao.count(filters);
+        String sortField = sortBy == null || sortBy.isBlank() ? "id" : sortBy;
+        Sort sort = Sort.by(asc ? Sort.Direction.ASC : Sort.Direction.DESC, sortField);
+        if (!sortField.equals("id")) {
+            sort = sort.and(Sort.by("id"));
+        }
+        return studyGroupDao.findAll(
+                StudyGroupSpecifications.fromFilters(filters),
+                PageRequest.of(page - 1, size, sort));
     }
 
     @Override
     @Transactional(readOnly = true)
     public long countByGroupAdmin(Long personId) {
-        return studyGroupDao.findAll().stream()
-                .filter(group ->
-                        group.getGroupAdmin() != null
-                                && personId.equals(group.getGroupAdmin().getId())
-                )
-                .count();
+        return studyGroupDao.countByGroupAdmin_Id(personId);
     }
 
     @Override
     @Transactional(readOnly = true)
     public long countByShouldBeExpelledGreaterThan(int value) {
-        return studyGroupDao.findAll().stream()
-                .filter(group -> group.getShouldBeExpelled() != null
-                        && group.getShouldBeExpelled() > value)
-                .count();
+        return studyGroupDao.countByShouldBeExpelledGreaterThan(value);
     }
 
     @Override
     @Transactional(readOnly = true)
     public List<StudyGroup> findByGroupAdminLessThan(Long personId) {
-        Person admin = personDao.findById(personId)
-                .orElseThrow(() -> new EntityNotFoundException("Администратор не найден"));
+        Person admin = requireAdmin(personId);
 
-        List<StudyGroup> groups = studyGroupDao.findAll();
-        List<StudyGroup> result = new ArrayList<>();
-
-        for (StudyGroup group : groups) {
-            if (group.getGroupAdmin() != null
-                    && group.getGroupAdmin().compareTo(admin) < 0) {
-                result.add(group);
-            }
-        }
-
-        return result;
+        return studyGroupDao.findAll(Sort.by("id")).stream()
+                .filter(group -> group.getGroupAdmin() != null && group.getGroupAdmin().compareTo(admin) < 0)
+                .toList();
     }
 
     @Override
     @Transactional
     public void expelAllStudents(Long groupId) {
-        StudyGroup group = findById(groupId);
+        StudyGroup group = lockGroup(groupId);
         Long currentStudents = group.getStudentsCount();
 
         if (currentStudents != null) {
             group.setExpelledStudents(group.getExpelledStudents() + currentStudents);
             group.setStudentsCount(null);
-            studyGroupDao.update(group);
             sseService.notifyAfterCommit();
         }
     }
@@ -170,8 +148,12 @@ public class StudyGroupServiceImpl implements StudyGroupService {
             );
         }
 
-        StudyGroup sourceGroup = findById(sourceGroupId);
-        StudyGroup targetGroup = findById(targetGroupId);
+        // Acquire locks in the same order for transfers in either direction.
+        StudyGroup first = lockGroup(Math.min(sourceGroupId, targetGroupId));
+        StudyGroup second = lockGroup(Math.max(sourceGroupId, targetGroupId));
+        boolean sourceFirst = sourceGroupId < targetGroupId;
+        StudyGroup sourceGroup = sourceFirst ? first : second;
+        StudyGroup targetGroup = sourceFirst ? second : first;
         Long sourceStudents = sourceGroup.getStudentsCount();
 
         if (sourceStudents != null) {
@@ -183,9 +165,17 @@ public class StudyGroupServiceImpl implements StudyGroupService {
             );
             sourceGroup.setStudentsCount(null);
 
-            studyGroupDao.update(sourceGroup);
-            studyGroupDao.update(targetGroup);
             sseService.notifyAfterCommit();
         }
+    }
+
+    private Person requireAdmin(Long id) {
+        return personDao.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Администратор не найден"));
+    }
+
+    private StudyGroup lockGroup(Long id) {
+        return studyGroupDao.findLockedById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Группа не найдена"));
     }
 }

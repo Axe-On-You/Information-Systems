@@ -15,7 +15,7 @@ import {
 } from '@mui/material';
 import { useDispatch } from 'react-redux';
 import { fetchPersons, showNotification } from '../store/groupSlice';
-import api from '../api/axios';
+import api, { apiErrorMessage } from '../api/axios';
 
 const initialForm = {
     name: '',
@@ -123,13 +123,8 @@ const PersonModal = ({ open, onClose }) => {
             setFormData(initialForm);
             onClose();
         } catch (error) {
-            const data = error.response?.data;
-            const message = data
-                ? (data.error || Object.values(data).join(' | '))
-                : (error.message || 'Ошибка сервера');
-
             dispatch(showNotification({
-                message: 'Ошибка: ' + message,
+                message: 'Ошибка: ' + apiErrorMessage(error),
                 severity: 'error'
             }));
         }
@@ -173,7 +168,7 @@ const PersonModal = ({ open, onClose }) => {
                         }
                         onFocus={() => setIsDateFocused(true)}
                         onBlur={() => setIsDateFocused(false)}
-                        InputLabelProps={{ shrink: showDatePicker }}
+                        slotProps={{ inputLabel: { shrink: showDatePicker } }}
                     />
 
                     <FormControl required>
@@ -246,11 +241,11 @@ const PersonModal = ({ open, onClose }) => {
                         Локация (опционально)
                     </Typography>
 
-                    <Box display="flex" gap={1}>
+                    <Box sx={{ display: 'flex', gap: 1 }}>
                         <TextField
                             label="X (double)"
                             type="number"
-                            inputProps={{ step: 'any' }}
+                            slotProps={{ htmlInput: { step: 'any' } }}
                             value={formData.locationX}
                             onChange={e =>
                                 setFormData({
@@ -263,7 +258,7 @@ const PersonModal = ({ open, onClose }) => {
                         <TextField
                             label="Y (int)"
                             type="number"
-                            inputProps={{ step: 1 }}
+                            slotProps={{ htmlInput: { step: 1 } }}
                             value={formData.locationY}
                             onChange={e =>
                                 setFormData({

@@ -2,6 +2,7 @@ package com.lab.controller;
 
 import com.lab.model.StudyGroup;
 import com.lab.service.StudyGroupService;
+import org.springframework.data.domain.Page;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
@@ -39,6 +40,12 @@ public class StudyGroupController {
 
     @PostMapping
     public StudyGroup create(@Valid @RequestBody StudyGroup studyGroup) {
+        if (studyGroup.getId() != null || studyGroup.getCoordinates().getId() != null) {
+            throw new IllegalArgumentException("Для новой группы и её координат ID назначает база данных");
+        }
+        if (studyGroup.getCreationDate() != null) {
+            throw new IllegalArgumentException("Дату создания новой группы назначает сервер");
+        }
         return studyGroupService.save(studyGroup);
     }
 
@@ -59,7 +66,7 @@ public class StudyGroupController {
     }
 
     @GetMapping
-    public Map<String, Object> getAll(@RequestParam Map<String, String> params) {
+    public GroupPage getAll(@RequestParam Map<String, String> params) {
         int page = parsePositiveInt(params.getOrDefault("page", "1"), "page");
         int size = parsePositiveInt(params.getOrDefault("size", "10"), "size");
 
@@ -96,14 +103,12 @@ public class StudyGroupController {
             }
         }
 
-        List<StudyGroup> data = studyGroupService.findAll(filters, page, size, sortBy, asc);
-        long total = studyGroupService.count(filters);
+        Page<StudyGroup> result = studyGroupService.findAll(filters, page, size, sortBy, asc);
 
-        Map<String, Object> response = new HashMap<>();
-        response.put("data", data);
-        response.put("total", total);
-        return response;
+        return new GroupPage(result.getContent(), result.getTotalElements());
     }
+
+    public record GroupPage(List<StudyGroup> data, long total) {}
 
     private int parsePositiveInt(String value, String parameterName) {
         try {
@@ -126,17 +131,13 @@ public class StudyGroupController {
     @GetMapping("/special/count-by-admin/{adminId}")
     public Map<String, Long> countByAdmin(@PathVariable("adminId") Long adminId) {
         long count = studyGroupService.countByGroupAdmin(adminId);
-        Map<String, Long> response = new HashMap<>();
-        response.put("count", count);
-        return response;
+        return Map.of("count", count);
     }
 
     @GetMapping("/special/count-should-be-expelled-greater")
     public Map<String, Long> countShouldBeExpelledGreater(@RequestParam("value") int value) {
         long count = studyGroupService.countByShouldBeExpelledGreaterThan(value);
-        Map<String, Long> response = new HashMap<>();
-        response.put("count", count);
-        return response;
+        return Map.of("count", count);
     }
 
     @GetMapping("/special/admin-less-than/{adminId}")

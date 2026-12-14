@@ -7,7 +7,7 @@ const Header = ({ onOpenGroup, onOpenPerson, onOpenPersonList }) => {
                 <Typography variant="h6" component="div" sx={{ flexGrow: 1 }}>
                     Управление учебными группами
                 </Typography>
-                <Box gap={2} display="flex">
+                <Box sx={{ gap: 2, display: 'flex' }}>
                     <Button color="inherit" variant="outlined" onClick={onOpenPersonList}>
                         Список администраторов
                     </Button>

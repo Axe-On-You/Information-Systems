@@ -10,14 +10,14 @@ import {
     Button,
     Typography
 } from '@mui/material';
-import api from '../api/axios';
+import api, { apiErrorMessage } from '../api/axios';
 
 const valueOrDash = value =>
     value === null || value === undefined || value === '' ? '—' : value;
 
-const GroupViewModal = ({ open, groupId, onClose }) => {
+const GroupViewModal = ({ open, groupId, dataRevision, onClose }) => {
     const [group, setGroup] = useState(null);
-    const [loading, setLoading] = useState(false);
+    const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
 
     useEffect(() => {
@@ -25,25 +25,33 @@ const GroupViewModal = ({ open, groupId, onClose }) => {
             return;
         }
 
-        setLoading(true);
-        setError('');
-        setGroup(null);
+        let active = true;
+        const controller = new AbortController();
 
-        api.get('/study-groups/' + groupId)
+        api.get('/study-groups/' + groupId, { signal: controller.signal })
             .then(response => {
-                setGroup(response.data);
+                if (active) {
+                    setError('');
+                    setGroup(response.data);
+                }
             })
             .catch(requestError => {
-                setError(
-                    requestError.response?.data?.error ||
-                    requestError.message ||
-                    'Не удалось получить данные группы'
-                );
+                if (!active) {
+                    return;
+                }
+                setError(apiErrorMessage(requestError));
             })
             .finally(() => {
-                setLoading(false);
+                if (active) {
+                    setLoading(false);
+                }
             });
-    }, [open, groupId]);
+
+        return () => {
+            active = false;
+            controller.abort();
+        };
+    }, [open, groupId, dataRevision]);
 
     const admin = group?.groupAdmin;
     const location = admin?.location;
@@ -56,7 +64,7 @@ const GroupViewModal = ({ open, groupId, onClose }) => {
 
             <DialogContent dividers>
                 {loading && (
-                    <Box display="flex" justifyContent="center" py={4}>
+                    <Box sx={{ display: 'flex', justifyContent: 'center', py: 4 }}>
                         <CircularProgress />
                     </Box>
                 )}
@@ -68,7 +76,7 @@ const GroupViewModal = ({ open, groupId, onClose }) => {
                 )}
 
                 {!loading && !error && group && (
-                    <Box display="flex" flexDirection="column" gap={2}>
+                    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
                         <Typography variant="h6">
                             StudyGroup
                         </Typography>
@@ -124,7 +132,7 @@ const GroupViewModal = ({ open, groupId, onClose }) => {
                         </Typography>
 
                         {admin ? (
-                            <Box display="flex" flexDirection="column" gap={1}>
+                            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
                                 <Typography>
                                     <strong>ID:</strong> {valueOrDash(admin.id)}
                                 </Typography>
@@ -153,7 +161,7 @@ const GroupViewModal = ({ open, groupId, onClose }) => {
                                 </Typography>
 
                                 {location ? (
-                                    <Box pl={2}>
+                                    <Box sx={{ pl: 2 }}>
                                         <Typography>
                                             <strong>X:</strong>{' '}
                                             {valueOrDash(location.x)}

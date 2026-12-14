@@ -1,11 +1,18 @@
 package com.lab.model;
 
 import jakarta.persistence.*;
+import jakarta.validation.Valid;
+import lombok.Getter;
+import lombok.Setter;
+import lombok.NoArgsConstructor;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 
 import java.time.LocalDate;
 
+@Getter
+@Setter
+@NoArgsConstructor
 @Entity
 @Table(name = "person")
 public class Person implements Comparable<Person> {
@@ -18,7 +25,7 @@ public class Person implements Comparable<Person> {
     @Column(
             name = "name",
             nullable = false,
-            columnDefinition = "VARCHAR(255) CHECK (btrim(name) <> '')"
+            options = "CHECK (btrim(name) <> '')"
     )
     private String name;
 
@@ -31,6 +38,7 @@ public class Person implements Comparable<Person> {
     @Column(name = "hair_color", nullable = false)
     private Color hairColor;
 
+    @Valid
     @OneToOne(cascade = CascadeType.ALL, orphanRemoval = true)
     @JoinColumn(name = "location_id")
     private Location location;
@@ -43,8 +51,6 @@ public class Person implements Comparable<Person> {
     @Column(name = "nationality")
     private Country nationality;
 
-    public Person() {}
-
     @Override
     public int compareTo(Person other) {
         int nameComparison = this.name.compareTo(other.name);
@@ -54,23 +60,4 @@ public class Person implements Comparable<Person> {
         return this.birthday.compareTo(other.birthday);
     }
 
-    public Long getId() { return id; }
-    public void setId(Long id) { this.id = id; }
-
-    public String getName() { return name; }
-    public void setName(String name) { this.name = name; }
-
-    public Color getEyeColor() { return eyeColor; }
-    public void setEyeColor(Color eyeColor) { this.eyeColor = eyeColor; }
-
-    public Color getHairColor() { return hairColor; }
-    public void setHairColor(Color hairColor) { this.hairColor = hairColor; }
-
-    public Location getLocation() { return location; }
-    public void setLocation(Location location) { this.location = location; }
-
-    public LocalDate getBirthday() { return birthday; }
-    public void setBirthday(LocalDate birthday) { this.birthday = birthday; }
-
-    public Country getNationality() { return nationality; }
 }

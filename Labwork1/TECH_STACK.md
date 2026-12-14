@@ -6,6 +6,8 @@
 
 - Java 17
 - Spring MVC 7
+- Spring Data JPA 4 / EclipseLink
+- Lombok (annotation processing)
 - EclipseLink / JPA
 - PostgreSQL
 - React 19
@@ -115,7 +117,7 @@ http://localhost:8080
 - Java 17;
 - Maven;
 - WildFly 41.0.1.Final;
-- PostgreSQL на хосте `pg).
+- PostgreSQL на хосте `pg`.
 
 Backend запускается на порту:
 
@@ -169,7 +171,7 @@ Frontend открывает SSE-соединение к:
 
 Валидация выполняется на уровне Bean Validation и дополнительно поддерживается ограничениями PostgreSQL.
 
-ID генерируется базой данных.
+POST для групп и администраторов возвращает HTTP 400, если тело содержит ID создаваемой сущности, её координат или локации, либо дату создания группы. Для связи с существующим администратором передайте его ID в `groupAdmin.id`. Идентификаторы новых объектов генерирует PostgreSQL.
 
 `creationDate` создаётся автоматически при сохранении объекта.
 

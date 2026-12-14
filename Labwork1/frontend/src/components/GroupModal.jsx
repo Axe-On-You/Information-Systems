@@ -13,7 +13,7 @@ import {
 } from '@mui/material';
 import { useDispatch, useSelector } from 'react-redux';
 import { fetchGroups, fetchPersons, showNotification } from '../store/groupSlice';
-import api from '../api/axios';
+import api, { apiErrorMessage } from '../api/axios';
 
 const emptyForm = {
     name: '',
@@ -53,17 +53,8 @@ const isInteger = value => {
 const GroupModal = ({ open, onClose, editData }) => {
     const dispatch = useDispatch();
     const persons = useSelector(state => state.groups.persons);
-    const [formData, setFormData] = useState(emptyForm);
-
-    useEffect(() => {
-        if (!open) {
-            return;
-        }
-
-        dispatch(fetchPersons());
-
-        if (editData) {
-            setFormData({
+    const [formData, setFormData] = useState(() => editData
+        ? {
                 name: editData.name,
                 coordinates: {
                     x: editData.coordinates.x,
@@ -77,11 +68,14 @@ const GroupModal = ({ open, onClose, editData }) => {
                 averageMark: editData.averageMark,
                 semesterEnum: editData.semesterEnum || '',
                 adminId: editData.groupAdmin ? editData.groupAdmin.id : ''
-            });
-        } else {
-            setFormData(emptyForm);
         }
-    }, [open, editData, dispatch]);
+        : emptyForm);
+
+    useEffect(() => {
+        if (open) {
+            dispatch(fetchPersons());
+        }
+    }, [open, dispatch]);
 
     const handleSubmit = async event => {
         event.preventDefault();
@@ -146,9 +140,7 @@ const GroupModal = ({ open, onClose, editData }) => {
             averageMark: Number(formData.averageMark),
             semesterEnum: formData.semesterEnum || null,
             groupAdmin: formData.adminId
-                ? persons.find(
-                    person => String(person.id) === String(formData.adminId)
-                ) || null
+                ? { id: formData.adminId }
                 : null
         };
 
@@ -170,15 +162,8 @@ const GroupModal = ({ open, onClose, editData }) => {
             dispatch(fetchGroups());
             onClose();
         } catch (error) {
-            const data = error.response?.data;
-            const message = data
-                ? Object.entries(data)
-                    .map(([field, msg]) => field + ': ' + msg)
-                    .join(' | ')
-                : (error.message || 'Ошибка сервера');
-
             dispatch(showNotification({
-                message: 'Ошибка: ' + message,
+                message: 'Ошибка: ' + apiErrorMessage(error),
                 severity: 'error'
             }));
         }
@@ -215,7 +200,7 @@ const GroupModal = ({ open, onClose, editData }) => {
                         label="Координата X"
                         type="number"
                         required
-                        inputProps={{ step: 1 }}
+                        slotProps={{ htmlInput: { step: 1 } }}
                         value={formData.coordinates.x}
                         onChange={e =>
                             setFormData({
@@ -232,7 +217,7 @@ const GroupModal = ({ open, onClose, editData }) => {
                         label="Координата Y"
                         type="number"
                         required
-                        inputProps={{ step: 1 }}
+                        slotProps={{ htmlInput: { step: 1 } }}
                         value={formData.coordinates.y}
                         onChange={e =>
                             setFormData({
@@ -248,7 +233,7 @@ const GroupModal = ({ open, onClose, editData }) => {
                     <TextField
                         label="Количество студентов"
                         type="number"
-                        inputProps={{ min: 1, step: 1 }}
+                        slotProps={{ htmlInput: { min: 1, step: 1 } }}
                         value={formData.studentsCount}
                         onChange={e =>
                             setFormData({
@@ -262,7 +247,7 @@ const GroupModal = ({ open, onClose, editData }) => {
                         label="Отчисленные студенты (>0)"
                         type="number"
                         required
-                        inputProps={{ min: 1, step: 1 }}
+                        slotProps={{ htmlInput: { min: 1, step: 1 } }}
                         value={formData.expelledStudents}
                         onChange={e =>
                             setFormData({
@@ -275,7 +260,7 @@ const GroupModal = ({ open, onClose, editData }) => {
                     <TextField
                         label="Переведенные студенты"
                         type="number"
-                        inputProps={{ min: 1, step: 1 }}
+                        slotProps={{ htmlInput: { min: 1, step: 1 } }}
                         value={formData.transferredStudents}
                         onChange={e =>
                             setFormData({
@@ -308,7 +293,7 @@ const GroupModal = ({ open, onClose, editData }) => {
                         label="Студенты к отчислению (>0)"
                         type="number"
                         required
-                        inputProps={{ min: 1, step: 1 }}
+                        slotProps={{ htmlInput: { min: 1, step: 1 } }}
                         value={formData.shouldBeExpelled}
                         onChange={e =>
                             setFormData({
@@ -322,7 +307,7 @@ const GroupModal = ({ open, onClose, editData }) => {
                         label="Средний балл (>0)"
                         type="number"
                         required
-                        inputProps={{ min: 1, step: 1 }}
+                        slotProps={{ htmlInput: { min: 1, step: 1 } }}
                         value={formData.averageMark}
                         onChange={e =>
                             setFormData({

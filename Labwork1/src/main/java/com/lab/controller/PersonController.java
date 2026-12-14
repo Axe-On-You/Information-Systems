@@ -31,6 +31,9 @@ public class PersonController {
 
     @PostMapping
     public Person create(@Valid @RequestBody Person person) {
+        if (person.getId() != null || (person.getLocation() != null && person.getLocation().getId() != null)) {
+            throw new IllegalArgumentException("Для нового администратора и его локации ID назначает база данных");
+        }
         return personService.save(person);
     }
 

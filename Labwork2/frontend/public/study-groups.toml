@@ -1,0 +1,28 @@
+# Поля, назначаемые сервером (id, version, creationDate), в файл не входят.
+[[groups]]
+name = "ИС-21"
+admissionYear = 2026
+semesterEnum = "SECOND"
+formOfEducation = "FULL_TIME_EDUCATION"
+campusCode = "KRON"
+studentsCount = 25
+expelledStudents = 1
+shouldBeExpelled = 1
+averageMark = 4
+coordinates = { x = 10, y = 20 }
+
+[groups.groupAdmin]
+name = "Мария Соколова"
+hairColor = "BROWN"
+birthday = "2001-04-12"
+location = { x = 59.95, y = 30, name = "Кронверкский" }
+
+[[groups]]
+name = "ИС-Д-21"
+admissionYear = 2026
+semesterEnum = "SECOND"
+formOfEducation = "DISTANCE_EDUCATION"
+expelledStudents = 1
+shouldBeExpelled = 1
+averageMark = 4
+coordinates = { x = 0, y = 0 }

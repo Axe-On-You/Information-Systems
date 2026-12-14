@@ -1,0 +1,37 @@
+@startuml
+!pragma layout smetana
+skinparam monochrome true
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam defaultFontName Arial
+skinparam dpi 160
+hide empty members
+left to right direction
+class PersonController {
+  + create(request)
+  + getById(id)
+  + getAll()
+  + delete(id)
+}
+class PersonRequest <<record>>
+interface PersonService
+class PersonServiceImpl
+interface PersonDao
+interface StudyGroupDao
+class SseController {
+  + stream()
+}
+class SseService {
+  + createEmitter() : SseEmitter
+  + notifyAfterCommit()
+}
+class SseEmitter <<Spring MVC>>
+PersonController ..> PersonRequest
+PersonController --> PersonService
+PersonServiceImpl ..|> PersonService
+PersonServiceImpl --> PersonDao
+PersonServiceImpl --> StudyGroupDao : проверяет связи
+PersonServiceImpl --> SseService
+SseController --> SseService
+SseService "1" --> "0..*" SseEmitter : подписчики
+@enduml

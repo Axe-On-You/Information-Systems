@@ -1,0 +1,37 @@
+@startuml
+!pragma layout smetana
+skinparam monochrome true
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam defaultFontName Arial
+skinparam dpi 160
+hide empty members
+top to bottom direction
+package "src" as root {
+  component "main.jsx" as entry
+  component "App.jsx" as app
+}
+package "components" as components {
+  component "Login" as login
+  component "ImportDialog" as imports
+  component "GroupTable / GroupModal" as groups
+  component "PersonModal / PersonListModal" as persons
+}
+package "store" as store {
+  component "index.js" as index
+  component "groupSlice.js" as slice
+}
+package "api" as api {
+  component "axios.js" as axios
+}
+entry ..> app
+entry ..> index
+app ..> components
+app ..> slice
+app ..> axios
+groups ..> slice
+persons ..> slice
+components ..> api : HTTP
+index ..> slice
+slice ..> axios
+@enduml

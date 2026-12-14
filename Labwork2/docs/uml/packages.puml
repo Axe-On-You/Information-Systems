@@ -1,0 +1,25 @@
+@startuml
+!pragma layout smetana
+skinparam monochrome true
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam defaultFontName Arial
+skinparam dpi 160
+hide empty members
+top to bottom direction
+package "com.lab.config" as config
+package "com.lab.controller" as controller
+package "com.lab.service" as service
+package "com.lab.repository" as repository
+package "com.lab.model" as model
+config ..> controller : поиск контроллеров
+config ..> service : поиск сервисов
+config ..> repository : Spring Data и поиск бинов
+config ..> model : поиск сущностей
+controller ..> service
+controller ..> repository : GroupFilter
+controller ..> model
+service ..> repository
+service ..> model
+repository ..> model
+@enduml

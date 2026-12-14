@@ -1,0 +1,43 @@
+@startuml
+!pragma layout smetana
+skinparam monochrome true
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam defaultFontName Arial
+skinparam dpi 160
+hide empty members
+left to right direction
+class AppInitializer {
+  # getRootConfigClasses()
+  # getServletConfigClasses()
+  # customizeRegistration(registration)
+}
+class SecurityInitializer
+class JpaConfig {
+  + dataSource()
+  + entityManagerFactory()
+  + transactionManager()
+}
+class WebConfig {
+  + multipartResolver()
+  + jsonMapper()
+}
+class SecurityConfig {
+  ~ apiSecurity(http)
+  ~ users(encoder)
+}
+class JpaTransactionManager <<Spring ORM>>
+class SecurityFilterChain <<Spring Security>>
+class SessionController {
+  + session(request, csrf)
+}
+class GlobalExceptionHandler <<ControllerAdvice>>
+AppInitializer ..> JpaConfig : корневой контекст
+AppInitializer ..> WebConfig : контекст MVC
+AppInitializer ..> SecurityConfig : контекст MVC
+JpaConfig ..> JpaTransactionManager
+SecurityConfig ..> SecurityFilterChain
+SecurityInitializer ..> SecurityFilterChain : регистрация прокси
+SecurityFilterChain ..> SessionController : контекст запроса
+WebConfig ..> GlobalExceptionHandler : поиск компонентов
+@enduml

@@ -1,0 +1,230 @@
+% !TeX program = xelatex
+\documentclass[a4paper,12pt]{article}
+
+\newcommand{\LabSubject}{Информационные системы}
+\newcommand{\LabWorkType}{ЛАБОРАТОРНАЯ РАБОТА}
+\newcommand{\LabNumber}{2}
+\newcommand{\LabTopic}{Массовый импорт и транзакции}
+\newcommand{\LabVariant}{} % Пустое значение скрывает строку варианта.
+\newcommand{\LabAuthor}{Михайлов Петр Сергеевич}
+\newcommand{\LabGroup}{P3311}
+\newcommand{\LabTeacher}{Тюрин Иван Николаевич}
+\newcommand{\LabYear}{2026}
+
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T2A]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage[russian]{babel}
+\else
+  \usepackage{fontspec}
+  \usepackage{polyglossia}
+  \setdefaultlanguage{russian}
+  \setotherlanguage{english}
+  \IfFontExistsTF{Times New Roman}{%
+    \setmainfont{Times New Roman}\newfontfamily\cyrillicfont{Times New Roman}}{%
+    \IfFontExistsTF{NimbusRoman-Regular.otf}{%
+      \setmainfont{NimbusRoman}[Extension=.otf,UprightFont=*-Regular,BoldFont=*-Bold,ItalicFont=*-Italic,BoldItalicFont=*-BoldItalic]
+      \newfontfamily\cyrillicfont{NimbusRoman}[Extension=.otf,UprightFont=*-Regular,BoldFont=*-Bold,ItalicFont=*-Italic,BoldItalicFont=*-BoldItalic]
+    }{\setmainfont{DejaVu Serif}\newfontfamily\cyrillicfont{DejaVu Serif}}}
+  \IfFontExistsTF{Arial}{\setsansfont{Arial}}{\setsansfont{DejaVu Sans}}
+  \IfFontExistsTF{Arial}{\newfontfamily\cyrillicfontsf{Arial}}{\newfontfamily\cyrillicfontsf{DejaVu Sans}}
+  \IfFontExistsTF{Consolas}{\setmonofont{Consolas}}{\setmonofont{DejaVu Sans Mono}}
+  \IfFontExistsTF{Consolas}{\newfontfamily\cyrillicfonttt{Consolas}}{\newfontfamily\cyrillicfonttt{DejaVu Sans Mono}}
+\fi
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx,geometry,pdflscape,listings,xcolor,hyperref,float,booktabs}
+\usepackage{longtable,array,tabularx,caption}
+\usepackage{tikz,pgfplots}
+\usetikzlibrary{arrows.meta,fit,positioning}
+\pgfplotsset{compat=1.18}
+\geometry{left=2cm,right=1.5cm,top=2cm,bottom=2cm}
+\hypersetup{unicode=true,colorlinks=true,linkcolor=black,citecolor=black,urlcolor=blue!60!black,
+ pdftitle={\LabWorkType\space №\LabNumber. \LabTopic},pdfauthor={\LabAuthor}}
+\captionsetup{font=small,labelsep=period}
+\setlength{\parindent}{1.25cm}
+\setlength{\parskip}{.2em}
+\linespread{1.05}
+\raggedbottom
+\setcounter{tocdepth}{2}
+\setlength{\emergencystretch}{2em}
+\tolerance=3000
+\lstdefinestyle{mypython}{language=Python,basicstyle=\ttfamily\scriptsize,
+ keywordstyle=\color{blue!65!black}\bfseries,stringstyle=\color{red!65!black},
+ commentstyle=\color{green!35!black},numbers=left,numberstyle=\tiny\color{gray},
+ stepnumber=1,numbersep=7pt,showstringspaces=false,tabsize=4,frame=single,
+ breaklines=true,breakatwhitespace=false,columns=fullflexible,keepspaces=true,
+ xleftmargin=14pt,framexleftmargin=10pt,backgroundcolor=\color{gray!3}}
+\lstset{style=mypython}
+
+\begin{document}
+\begin{titlepage}
+\centering
+{\fontsize{11}{13}\selectfont\textbf{Министерство науки и высшего образования Российской Федерации}}\\
+{\fontsize{7}{10}\selectfont ФЕДЕРАЛЬНОЕ ГОСУДАРСТВЕННОЕ АВТОНОМНОЕ ОБРАЗОВАТЕЛЬНОЕ УЧРЕЖДЕНИЕ ВЫСШЕГО ОБРАЗОВАНИЯ}\\
+\vspace{.2cm}
+{\fontsize{14}{17}\selectfont\textbf{«НАЦИОНАЛЬНЫЙ ИССЛЕДОВАТЕЛЬСКИЙ УНИВЕРСИТЕТ ИТМО»}}
+\vspace{1cm}
+
+{\fontsize{12}{14}\selectfont\textbf{Факультет программной инженерии и компьютерной техники}}
+\vspace{1cm}
+
+{\fontsize{12}{14}\selectfont\textbf{Дисциплина: \LabSubject}}
+\vspace*{\fill}
+
+{\fontsize{18}{22}\selectfont\textbf{\LabWorkType\ №\LabNumber}}\\
+\vspace{.5cm}
+{\fontsize{14}{17}\selectfont\textbf{по теме: «\LabTopic»}}
+\vspace{1.5cm}
+
+\vspace{1.5cm}
+\begin{flushright}
+\fontsize{12}{14}\selectfont
+Выполнил:\\
+\LabAuthor\\
+Группа: \LabGroup\\[1em]
+Преподаватель:\\
+\LabTeacher
+\end{flushright}
+\vfill
+{\fontsize{12}{14}\selectfont Санкт-Петербург, \LabYear}
+\end{titlepage}
+\setcounter{page}{2}
+{\small\setlength{\parskip}{0pt}\tableofcontents}
+\newpage
+
+\section{Текст задания}
+\input{assignment.tex}
+
+\section{Устройство приложения}
+
+Интерфейс написан на React. Запросы принимает Spring MVC, а Spring Security определяет пользователя по сессии. Контроллеры передают данные сервисам. Сервисы проверяют правила и сохраняют объекты через Spring Data JPA и EclipseLink. Данные хранятся в PostgreSQL.
+
+При импорте каждая запись \texttt{[[groups]]} описывает группу с координатами. В этой же записи можно указать данные нового ответственного и его местоположение. Для уже существующего ответственного достаточно поля \texttt{groupAdminId}. Jackson разбирает TOML, а Jakarta Validation проверяет поля группы и вложенных объектов. При ошибке сервер указывает запись пакета и, если возможно, поле.
+
+Название группы сравнивается без учёта регистра после нормализации Unicode и пробелов. Для очных и вечерних групп оно уникально в пределах года набора, семестра, формы обучения и кампуса. Для дистанционных групп кампус не учитывается. Один ответственный может вести максимум одну очную группу восьмого семестра одного года набора. Эти правила действуют при создании, редактировании и импорте. При редактировании сервис исключает текущую группу из поиска совпадений, а при импорте проверяет также дубли между записями файла.
+
+\clearpage
+\section{UML-диаграммы разработанного приложения}
+
+\subsection{Модель данных}
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth,height=.74\textheight,keepaspectratio]{assets/classes.png}
+\caption{Сущности, перечисления и связи}
+\end{figure}
+У группы есть координаты. Несколько групп могут ссылаться на одного ответственного, а местоположение принадлежит самому ответственному. История импорта хранит логин аккаунта, который запустил операцию. Методы доступа к полям на диаграмме опущены.
+
+\clearpage
+\begin{landscape}
+\subsection{Управление учебными группами}
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth,height=130mm,keepaspectratio]{assets/02_study_groups.png}
+\caption{Контроллер групп, бизнес-правила и репозиторий}
+\end{figure}
+При записи сервис вызывает общие правила и блокировку. Для списка репозиторий применяет фильтры, собранные через Spring Data Specifications.
+\end{landscape}
+
+\clearpage
+\begin{landscape}
+\subsection{Ответственные и уведомления SSE}
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth,height=130mm,keepaspectratio]{assets/03_person_sse.png}
+\caption{Управление ответственными и подписки клиентов}
+\end{figure}
+При удалении ответственного сервис проверяет, связан ли он с группой. События получают браузеры, которые открыли SSE-подписку.
+\end{landscape}
+
+\clearpage
+\begin{landscape}
+\subsection{Импорт и история операций}
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth,height=130mm,keepaspectratio]{assets/04_import.png}
+\caption{Чтение TOML, транзакции импорта и история}
+\end{figure}
+Чтение файла и запись пакета выполняют разные классы. Сервис использует репозиторий истории и для списка, и для просмотра отдельной операции.
+\end{landscape}
+
+\clearpage
+\begin{landscape}
+\subsection{Конфигурация и обработка ошибок}
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth,height=130mm,keepaspectratio]{assets/05_config.png}
+\caption{Настройка MVC, JPA, Security и обработчика исключений}
+\end{figure}
+Spring регистрирует фильтры безопасности и создаёт менеджер транзакций. Обработчик ошибок переводит исключения контроллеров в HTTP-ответы.
+\end{landscape}
+
+\clearpage
+\subsection{Пакеты серверной части}
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth,height=.70\textheight,keepaspectratio]{assets/packages.png}
+\caption{Зависимости пакетов серверной части}
+\end{figure}
+
+\clearpage
+\subsection{Пакеты клиентской части}
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth,height=.70\textheight,keepaspectratio]{assets/07_frontend_packages.png}
+\caption{Зависимости модулей React, Redux и HTTP-клиента}
+\end{figure}
+
+
+\clearpage
+\section{Транзакции и конкуренция}
+
+\subsection{Импорт и откат}
+
+Сервис записывает \texttt{PROCESSING}, затем читает файл. Затем транзакционный сервис сохраняет пакет. В этой транзакции сохраняются группы, вложенные объекты и статус \texttt{SUCCESS}. При ошибке Spring откатывает все записи пакета. Сервис записывает \texttt{FAILED} в отдельной транзакции. Число добавленных групп появляется в истории только при успехе.
+
+После коммита сервер отправляет одно SSE-событие на пакет. Клиенты получают его и перечитывают данные.
+
+\subsection{Выбор уровня изоляции}
+
+В эксперименте два JDBC-соединения сначала проверяли один ключ, затем пытались вставить по строке. Запросы синхронизировали после чтения, чтобы оба увидели отсутствие совпадений. При \texttt{READ COMMITTED} и \texttt{REPEATABLE READ} PostgreSQL приняла обе записи. При \texttt{SERIALIZABLE} одна транзакция завершилась ошибкой с SQLSTATE \texttt{40001}.
+
+В приложении сохранён \texttt{READ COMMITTED}. Перед проверкой ключа сервис берёт транзакционную advisory-блокировку PostgreSQL. Второй запрос ждёт коммита первого и после ожидания видит его запись. Совпадение определяет Java. Для всех проверок используется одна блокировка, поэтому даже записи разных групп могут ждать друг друга.
+
+При редактировании и удалении сервис блокирует строку и сверяет версию из запроса с текущей. Если версию уже изменили, сервер возвращает HTTP 409. Если группу уже удалили, сервер возвращает HTTP 404. При изменении только координат версия группы тоже увеличивается.
+
+\section{Проверки}
+
+На PostgreSQL с EclipseLink прошли все 18 интеграционных тестов. Один из тестов проверяет поздний отказ БД на второй записи импорта. После отката в базе нет ни групп из пакета, ни их новых ответственных и местоположений. В истории при этом остаётся ошибка.
+
+В JMeter два администратора работали в отдельных сессиях. Перед конфликтующей парой запросов потоки ожидали друг друга на \texttt{Synchronizing Timer}. Сценарий прошёл все 18 шагов и сверил итоговые данные. В таблице приведены примеры пар ответов из прогонов.
+
+\begin{table}[H]
+\centering
+\caption{Результаты конкурентных операций в JMeter}
+\begin{tabularx}{\linewidth}{@{}l c X@{}}
+\toprule
+Сценарий & HTTP & Результат \\
+\midrule
+Два создания с одним ключом & 200, 409 & В базе осталась одна группа. \\
+Два изменения одной версии & 200, 409 & Сохранилась одна правка. \\
+Редактирование и удаление & 404, 200 & Удаление прошло первым. \\
+Создание и пакетный импорт & 200, 400 & Сохранилась группа из одиночного запроса. Импорт откатился. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\clearpage
+В браузере один пользователь загрузил TOML, а второй увидел новую группу после SSE-события. Повторный импорт показал ошибку в истории (рис.~\ref{fig:history}). Обычный пользователь видел свои записи, администратор видел общую историю.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,trim=230 165 230 150,clip]{assets/import-history.png}
+\caption{Успешная и неудачная операции в истории импорта}
+\label{fig:history}
+\end{figure}
+
+\section{Исходный код системы}
+
+Исходный код и сценарий JMeter находятся в каталоге \texttt{Labwork2} репозитория \href{https://github.com/Axe-On-You/Information-Systems}{Information Systems}. План JMeter — \texttt{jmeter/lab2.jmx}.
+
+\section{Выводы по работе}
+
+В систему добавлены импорт TOML и история операций. Проверка с ошибкой во второй записи подтвердила, что откатывается весь пакет, а сообщение об ошибке остаётся в истории.
+
+Гонки показали, где нужны две разные проверки. Транзакционная блокировка защищает уникальность при одновременном создании, а версия группы выявляет устаревшие правки и удаления. Эксперимент с JDBC показал, что для проверки ключа одного перехода на \texttt{REPEATABLE READ} недостаточно.
+
+\end{document}

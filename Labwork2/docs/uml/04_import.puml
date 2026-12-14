@@ -1,0 +1,54 @@
+@startuml
+!pragma layout smetana
+skinparam monochrome true
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam defaultFontName Arial
+skinparam dpi 160
+hide empty members
+left to right direction
+class ImportController {
+  + upload(principal, file)
+  + list(request, page)
+  + get(request, id)
+}
+class ImportService {
+  + run(account, upload)
+  + list(account, admin, page)
+  + find(id, account, admin)
+}
+class TomlGroupReader {
+  + read(input) : List<ImportRow>
+}
+class ImportRow <<record>> {
+  + group : StudyGroup
+  + existingAdvisorId : Long
+}
+class ImportTransactions {
+  + start(account) : long
+  + store(operationId, batch)
+  + fail(operationId, message)
+}
+interface ImportOperationDao {
+  + findByIdAndAccountName(id, accountName)
+  + findByAccountName(accountName, pageable)
+}
+class GroupRules
+class GroupWriteLock
+interface StudyGroupDao
+interface PersonDao
+class SseService
+ImportController --> ImportService
+ImportService --> TomlGroupReader
+ImportService --> ImportTransactions
+ImportService --> ImportOperationDao : история
+TomlGroupReader ..> ImportRow
+TomlGroupReader --> GroupRules : проверка файла
+ImportTransactions ..> ImportRow
+ImportTransactions --> ImportOperationDao : статус
+ImportTransactions --> GroupRules
+ImportTransactions --> GroupWriteLock
+ImportTransactions --> StudyGroupDao
+ImportTransactions --> PersonDao
+ImportTransactions --> SseService
+@enduml

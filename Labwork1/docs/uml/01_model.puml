@@ -1,0 +1,83 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam defaultFontName DejaVu Sans
+skinparam linetype polyline
+title Модель данных — com.lab.model
+class "StudyGroup" as n0 <<Entity>> {
+  - id: Long
+  - name: String
+  - coordinates: Coordinates
+  - creationDate: LocalDateTime
+  - studentsCount: Long
+  - expelledStudents: Long
+  - transferredStudents: Integer
+  - formOfEducation: FormOfEducation
+  - shouldBeExpelled: Integer
+  - averageMark: Long
+  - semesterEnum: Semester
+  - groupAdmin: Person
+  # onCreate(): void
+}
+class "Coordinates" as n1 <<Entity>> {
+  - id: Long
+  - x: Long
+  - y: Long
+}
+class "Person" as n2 <<Entity>> {
+  - id: Long
+  - name: String
+  - eyeColor: Color
+  - hairColor: Color
+  - location: Location
+  - birthday: LocalDate
+  - nationality: Country
+  + compareTo(other: Person): int
+}
+class "Location" as n3 <<Entity>> {
+  - id: Long
+  - x: Double
+  - y: Integer
+  - name: String
+}
+enum "FormOfEducation" as n4 {
+  DISTANCE_EDUCATION
+  FULL_TIME_EDUCATION
+  EVENING_CLASSES
+}
+enum "Semester" as n5 {
+  SECOND
+  FIFTH
+  EIGHTH
+}
+enum "Color" as n6 {
+  GREEN
+  BLACK
+  ORANGE
+  WHITE
+  BROWN
+}
+enum "Country" as n7 {
+  UNITED_KINGDOM
+  USA
+  CHINA
+  ITALY
+  SOUTH_KOREA
+}
+interface "Comparable<Person>" as n8 {
+  + compareTo(other: Person): int
+}
+n0 "1" *--> "1" n1 : coordinates
+n0 "0..*" --> "0..1" n2 : groupAdmin
+n2 "1" *--> "0..1" n3 : location
+n0 ..> n4 : тип поля
+n0 ..> n5 : тип поля
+n2 ..> n6 : типы полей
+n2 ..> n7 : тип поля
+n2 ..|> n8
+legend bottom
+Показаны все поля сущностей; get/set и конструкторы без параметров опущены.
+Композиция отражает cascade = ALL и orphanRemoval = true. Кратности описывают владение в модели.
+endlegend
+@enduml

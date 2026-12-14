@@ -1,0 +1,50 @@
+@startuml
+!pragma layout smetana
+skinparam monochrome true
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam defaultFontName Arial
+skinparam dpi 160
+hide empty members
+left to right direction
+class StudyGroupController {
+  + create(request)
+  + update(id, request)
+  + delete(id, version)
+  + getAll(...)
+  + transfer(sourceId, targetId)
+}
+class GroupRequest <<record>>
+interface StudyGroupService {
+  + save(group, advisorId)
+  + update(id, version, group, advisorId)
+  + delete(id, version)
+  + findAll(...)
+}
+class StudyGroupServiceImpl
+class GroupRules {
+  + validateContext(group)
+  + verifyAvailable(group, excludeId)
+}
+class GroupWriteLock {
+  + acquire()
+}
+interface StudyGroupDao
+interface "JpaRepository<StudyGroup, Long>" as Crud
+interface "JpaSpecificationExecutor<StudyGroup>" as Specifications
+class StudyGroupSpecifications {
+  + {static} fromFilters(filter)
+}
+class GroupNameCandidate <<record>>
+StudyGroupController ..> GroupRequest
+StudyGroupController --> StudyGroupService
+StudyGroupServiceImpl ..|> StudyGroupService
+StudyGroupServiceImpl --> GroupRules
+StudyGroupServiceImpl --> GroupWriteLock
+StudyGroupServiceImpl --> StudyGroupDao
+StudyGroupServiceImpl ..> StudyGroupSpecifications
+GroupRules --> StudyGroupDao
+StudyGroupDao --|> Crud
+StudyGroupDao --|> Specifications
+StudyGroupDao ..> GroupNameCandidate
+@enduml

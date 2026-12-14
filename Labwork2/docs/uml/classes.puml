@@ -1,0 +1,93 @@
+@startuml
+!pragma layout smetana
+skinparam monochrome true
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam defaultFontName Arial
+skinparam dpi 160
+hide empty members
+top to bottom direction
+class StudyGroup {
+  - id : Long
+  - name : String
+  - coordinates : Coordinates
+  - creationDate : LocalDateTime
+  - studentsCount : Long
+  - expelledStudents : Long
+  - transferredStudents : Integer
+  - formOfEducation : FormOfEducation
+  - shouldBeExpelled : Integer
+  - averageMark : Long
+  - semesterEnum : Semester
+  - groupAdmin : Person
+  - version : Long
+  - admissionYear : Integer
+  - campusCode : String
+}
+class Coordinates {
+  - id : Long
+  - x : Long
+  - y : Long
+}
+class Person {
+  - id : Long
+  - name : String
+  - eyeColor : Color
+  - hairColor : Color
+  - location : Location
+  - birthday : LocalDate
+  - nationality : Country
+}
+class Location {
+  - id : Long
+  - x : Double
+  - y : Integer
+  - name : String
+}
+class ImportOperation {
+  - id : Long
+  - accountName : String
+  - status : Status
+  - addedCount : Integer
+  - startedAt : Instant
+  - detail : String
+}
+enum FormOfEducation {
+  DISTANCE_EDUCATION
+  FULL_TIME_EDUCATION
+  EVENING_CLASSES
+}
+enum Semester {
+  SECOND
+  FIFTH
+  EIGHTH
+}
+enum Color {
+  GREEN
+  BLACK
+  ORANGE
+  WHITE
+  BROWN
+}
+enum Country {
+  UNITED_KINGDOM
+  USA
+  CHINA
+  ITALY
+  SOUTH_KOREA
+}
+enum Status {
+  PROCESSING
+  SUCCESS
+  FAILED
+}
+StudyGroup "1" *-- "1" Coordinates
+StudyGroup "0..*" --> "0..1" Person : groupAdmin
+Person "1" *-- "0..1" Location
+StudyGroup ..> FormOfEducation
+StudyGroup ..> Semester
+Person ..> Color
+Person ..> Country
+ImportOperation ..> Status
+StudyGroup -[hidden]right- ImportOperation
+@enduml
